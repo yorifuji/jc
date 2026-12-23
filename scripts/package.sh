@@ -29,7 +29,7 @@ fi
 
 pkg="$work/disk/Junction.pkg"
 dmg="$work/Junction.dmg"
-package_id=com.yorifuji.Junction.pkg
+package_id=dev.yorifuji.Junction.pkg
 package=(productbuild --distribution "$work/Distribution.xml" --package-path "$work")
 
 if [[ $1 == --release ]]; then
@@ -96,6 +96,8 @@ cat > "$work/Distribution.xml" <<XML
   <pkg-ref id="$package_id" version="$version">Junction.pkg</pkg-ref>
   <pkg-ref id="$package_id">
     <must-close>
+      <app id="dev.yorifuji.Junction"/>
+      <app id="dev.yorifuji.JunctionMenu"/>
       <app id="com.yorifuji.Junction"/>
       <app id="com.yorifuji.JunctionMenu"/>
     </must-close>
@@ -125,7 +127,7 @@ if [[ $1 == --check ]]; then
   exit 0
 fi
 
-codesign --keychain "$keychain" --sign "$application" --timestamp --identifier com.yorifuji.Junction.dmg "$dmg"
+codesign --keychain "$keychain" --sign "$application" --timestamp --identifier dev.yorifuji.Junction.dmg "$dmg"
 codesign --verify --strict "$dmg"
 printf '%s\n' "$ASC_PRIVATE_KEY" > "$work/AuthKey.p8"
 xcrun notarytool submit "$dmg" --key "$work/AuthKey.p8" --key-id "$ASC_KEY_ID" \

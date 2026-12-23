@@ -7,14 +7,15 @@ final class DispatcherStatusTests {
   func menuAndDispatcherUseSameBuildConfiguration() throws {
     let products = Bundle(for: DispatcherStatusTests.self).bundleURL.deletingLastPathComponent()
     let menu = try #require(Bundle(url: products.appending(path: "\(AppIdentity.menuName).app")))
+    #expect(menu.bundleIdentifier == AppIdentity.menuBundleID)
     #if DEBUG
-      #expect(menu.bundleIdentifier == "com.yorifuji.JunctionMenu.debug")
-      #expect(DispatcherStatus.bundleID == "com.yorifuji.Junction.debug")
+      #expect(menu.bundleIdentifier == "dev.yorifuji.JunctionMenu.debug")
+      #expect(DispatcherStatus.bundleID == "dev.yorifuji.Junction.debug")
       #expect(AppIdentity.dispatcherDisplayName == "Dispatcher Debug")
       #expect(AppIdentity.menuName == "Junction Menu Debug")
     #else
-      #expect(menu.bundleIdentifier == "com.yorifuji.JunctionMenu")
-      #expect(DispatcherStatus.bundleID == "com.yorifuji.Junction")
+      #expect(menu.bundleIdentifier == "dev.yorifuji.JunctionMenu")
+      #expect(DispatcherStatus.bundleID == "dev.yorifuji.Junction")
       #expect(AppIdentity.dispatcherDisplayName == "Dispatcher")
       #expect(AppIdentity.menuName == "Junction Menu")
     #endif

@@ -163,6 +163,8 @@ When Junction Menu saves settings, it keeps one generation of the previous confi
 
 ## Update the apps
 
+If you are upgrading from v0.28.0 or earlier, check **Default Browser** and **Open Junction Menu at login** under **General** after installation. Both apps have new bundle IDs, so you may need to select them again. Your rules and default profile stay in the same configuration file.
+
 1. Save any unsaved changes under **Rules**. Consider using **Configuration File** > **Export…** to keep a copy elsewhere, including before your first save.
 2. Open `Junction.pkg` in the new DMG. Avoid opening external links during installation.
 3. The installer asks before quitting a running Junction or Junction Menu. Select **Close Applications and Install** to let the installer quit the target apps and update them. Your configuration remains in place.

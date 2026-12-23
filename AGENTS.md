@@ -20,8 +20,8 @@ Both Debug and Release builds target Apple Silicon (arm64). Use Debug during dev
 
 | Configuration | Dispatcher and bundle ID | Menu and bundle ID | Configuration directory under `~/Library/Application Support/` |
 |---|---|---|---|
-| Debug | `Junction Debug.app`<br>`com.yorifuji.Junction.debug` | `Junction Menu Debug.app`<br>`com.yorifuji.JunctionMenu.debug` | `Junction Debug/config.json` |
-| Release | `Junction.app`<br>`com.yorifuji.Junction` | `Junction Menu.app`<br>`com.yorifuji.JunctionMenu` | `Junction/config.json` |
+| Debug | `Junction Debug.app`<br>`dev.yorifuji.Junction.debug` | `Junction Menu Debug.app`<br>`dev.yorifuji.JunctionMenu.debug` | `Junction Debug/config.json` |
+| Release | `Junction.app`<br>`dev.yorifuji.Junction` | `Junction Menu.app`<br>`dev.yorifuji.JunctionMenu` | `Junction/config.json` |
 
 **General** manages the login item, history, and default browser independently of the rule editor. Keep these controls available when the configuration is missing or unreadable. **Information** reports the running apps for the same build configuration. The Dispatcher display name is **Dispatcher Debug** for Debug and **Dispatcher** for Release. In Debug, **Set Junction Debug as Default…** targets `Junction Debug.app`.
 
@@ -44,6 +44,8 @@ Run commands from the repository root on an Apple Silicon Mac with Xcode selecte
 ## Local development install
 
 Use `make install` to run `~/Applications/Junction Debug.app` and `~/Applications/Junction Menu Debug.app`. This uses Xcode’s Debug signatures and requires no Developer ID certificates, PKG, or administrator privileges. Release apps are left alone.
+
+If you still have Debug apps from v0.28.0 or earlier, quit them and move both out of `~/Applications` before running `make install`. The installer refuses to overwrite apps with different bundle IDs.
 
 Save any pending edits and close rule sheets first. The command asks Menu Debug to quit before Dispatcher Debug. If Menu cannot quit, the update stops. **Restarting Dispatcher clears its in-memory history.** The command verifies the copied signatures and executables, starts both apps, and reports their paths, versions, build numbers, and PIDs. It also checks that the existing configuration and default browser are unchanged.
 
