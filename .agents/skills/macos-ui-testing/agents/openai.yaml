@@ -1,0 +1,4 @@
+interface:
+  display_name: "macOS app UI verification"
+  short_description: "Operate apps on a Mac and verify displayed values, saved results, and screenshots"
+  default_prompt: "Use $macos-ui-testing to perform the requested operation in this macOS app and compare expected and actual results."
