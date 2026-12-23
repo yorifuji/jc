@@ -7,14 +7,14 @@
 
 <p align="center">
   <a href="https://github.com/yorifuji/jc/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/yorifuji/jc/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-  <a href="https://github.com/yorifuji/jc/releases/latest"><img alt="Download for macOS" src="https://img.shields.io/badge/download-DMG-087bff"></a>
+  <a href="https://github.com/yorifuji/jc/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/yorifuji/jc?color=087bff"></a>
   <img alt="macOS 14+ on Apple Silicon" src="https://img.shields.io/badge/macOS-14%2B%20%C2%B7%20Apple%20Silicon-353535">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-238636"></a>
 </p>
 
 Junction is a macOS app that opens links from Mail, Slack, and other apps in the Google Chrome profile you choose. For example, open your company's GitHub repositories in **Work**, other GitHub projects in **Open Source**, and unmatched links in **Personal**.
 
-**[Download the latest release](https://github.com/yorifuji/jc/releases/latest)** · [User guide](docs/usage.md) · [Build from source](AGENTS.md#local-commands)
+**[Download for macOS](https://github.com/yorifuji/jc/releases/latest/download/Junction.dmg)** · [Releases](https://github.com/yorifuji/jc/releases) · [User guide](docs/usage.md) · [Build from source](AGENTS.md#local-commands)
 
 <p align="center">
   <img src="docs/images/rules.png" width="760" alt="The GitHub organization rule matches first and opens the sample URL in Work. The broader GitHub rule uses Open Source.">
@@ -51,7 +51,7 @@ The order matters when two rules could match the same link.
 
 You need an Apple Silicon Mac with macOS 14 or later and Google Chrome Stable. Open each Chrome profile at least once so Junction can detect it. The interface supports English and Japanese.
 
-1. Download the signed and notarized `Junction.dmg` from [GitHub Releases](https://github.com/yorifuji/jc/releases/latest). The versioned copy, `Junction_vX.Y.Z.dmg`, is identical. Open either file and run `Junction.pkg`.
+1. Download the signed and notarized [`Junction.dmg`](https://github.com/yorifuji/jc/releases/latest/download/Junction.dmg), open it, and run `Junction.pkg`. [GitHub Releases](https://github.com/yorifuji/jc/releases/latest) also provides an identical copy named `Junction_vX.Y.Z.dmg`.
 2. In Applications, open **Junction** once. It runs in the background and initially sends unmatched links to Chrome's `Default` profile.
 3. Open **Junction Menu**. Click the branch icon in the menu bar, then go to **Settings** → **Rules**. Choose a default profile, add a rule, test a URL, and click **Save**.
 4. In **General**, choose **Set Junction as Default…** and confirm the change in macOS. Open a link from another app to try it.
