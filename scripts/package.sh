@@ -98,8 +98,6 @@ cat > "$work/Distribution.xml" <<XML
     <must-close>
       <app id="dev.yorifuji.Junction"/>
       <app id="dev.yorifuji.JunctionMenu"/>
-      <app id="com.yorifuji.Junction"/>
-      <app id="com.yorifuji.JunctionMenu"/>
     </must-close>
   </pkg-ref>
 </installer-gui-script>
