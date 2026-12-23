@@ -51,12 +51,31 @@ The order matters when two rules could match the same link.
 
 You need an Apple Silicon Mac with macOS 14 or later and Google Chrome Stable. Open each Chrome profile at least once so Junction can detect it. The interface supports English and Japanese.
 
-1. Download the signed and notarized `Junction.dmg` from [GitHub Releases](https://github.com/yorifuji/jc/releases/latest). The versioned DMG is identical. Open either file and run `Junction.pkg`.
+1. Download the signed and notarized `Junction.dmg` from [GitHub Releases](https://github.com/yorifuji/jc/releases/latest). The versioned copy, `Junction_vX.Y.Z.dmg`, is identical. Open either file and run `Junction.pkg`.
 2. In Applications, open **Junction** once. It runs in the background and initially sends unmatched links to Chrome's `Default` profile.
 3. Open **Junction Menu**. Click the branch icon in the menu bar, then go to **Settings** → **Rules**. Choose a default profile, add a rule, test a URL, and click **Save**.
 4. In **General**, choose **Set Junction as Default…** and confirm the change in macOS. Open a link from another app to try it.
 
 Junction only receives links sent to the macOS default browser. It cannot redirect navigation inside Chrome or links opened explicitly in another browser. See the [user guide](docs/usage.md) for [updates](docs/usage.md#update-the-apps), [troubleshooting](docs/usage.md#troubleshooting), and [removal](docs/usage.md#uninstall).
+
+<details>
+<summary>Verify a download with GitHub CLI (optional)</summary>
+
+Starting with v0.28.0, both DMGs have a build provenance attestation. In the download folder, run the following commands with [GitHub CLI](https://cli.github.com/). Set `tag` to the release you downloaded and `dmg` to the filename on your Mac.
+
+```sh
+tag=v0.28.0
+dmg=Junction.dmg
+sha=$(gh release verify-asset "$tag" "$dmg" --repo yorifuji/jc \
+  --format json --jq '.verificationResult.statement.subject[].digest.sha1 // empty') &&
+gh attestation verify "$dmg" --repo yorifuji/jc \
+  --source-digest "${sha:?Missing release commit}" --source-ref refs/heads/main \
+  --signer-workflow yorifuji/jc/.github/workflows/release.yml
+```
+
+The first check verifies the DMG against the signed release and reads its commit SHA. The second checks that the [release workflow](.github/workflows/release.yml) attested to the same DMG at that commit on `main`. If either check fails, stop before installing.
+
+</details>
 
 ## Privacy
 

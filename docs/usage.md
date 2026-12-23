@@ -14,7 +14,7 @@ Both apps follow the macOS language preference. They support English and Japanes
 | `Junction Menu.app` | Optional. Reopen links from the menu bar, and manage and test rules. |
 
 1. Open each Chrome profile you plan to use at least once in Google Chrome Stable.
-2. Download either `Junction.dmg` or `Junction-vX.Y.Z.dmg` from [GitHub Releases](https://github.com/yorifuji/jc/releases). Both files are identical. Open the DMG and run `Junction.pkg` to install both apps in Applications.
+2. Download either `Junction.dmg` or `Junction_vX.Y.Z.dmg` from [GitHub Releases](https://github.com/yorifuji/jc/releases). Both files are identical. Open the DMG and run `Junction.pkg` to install both apps in Applications.
 3. Open `Junction.app` from Applications once. Dispatcher runs in the background without a window. On first launch, it creates a configuration that opens every link in `Default`. Check its status in Junction Menu's **Information** settings.
 
 ## Quick start
