@@ -20,8 +20,8 @@ Both Debug and Release builds target Apple Silicon (arm64). Use Debug during dev
 
 | Configuration | Dispatcher and bundle ID | Menu and bundle ID | Configuration directory under `~/Library/Application Support/` |
 |---|---|---|---|
-| Debug | `Junction Debug.app`<br>`com.yorifuji.Junction.debug` | `Junction Menu Debug.app`<br>`com.yorifuji.JunctionMenu.debug` | `Junction Debug/config.json` |
-| Release | `Junction.app`<br>`com.yorifuji.Junction` | `Junction Menu.app`<br>`com.yorifuji.JunctionMenu` | `Junction/config.json` |
+| Debug | `Junction Debug.app`<br>`dev.yorifuji.Junction.debug` | `Junction Menu Debug.app`<br>`dev.yorifuji.JunctionMenu.debug` | `Junction Debug/config.json` |
+| Release | `Junction.app`<br>`dev.yorifuji.Junction` | `Junction Menu.app`<br>`dev.yorifuji.JunctionMenu` | `Junction/config.json` |
 
 **General** manages the login item, history, and default browser independently of the rule editor. Keep these controls available when the configuration is missing or unreadable. **Information** reports the running apps for the same build configuration. The Dispatcher display name is **Dispatcher Debug** for Debug and **Dispatcher** for Release. In Debug, **Set Junction Debug as Default…** targets `Junction Debug.app`.
 
@@ -44,6 +44,8 @@ Run commands from the repository root on an Apple Silicon Mac with Xcode selecte
 ## Local development install
 
 Use `make install` to run `~/Applications/Junction Debug.app` and `~/Applications/Junction Menu Debug.app`. This uses Xcode’s Debug signatures and requires no Developer ID certificates, PKG, or administrator privileges. Release apps are left alone.
+
+If an existing Debug app has a different bundle ID, quit it and move it out of `~/Applications` before running `make install`. The installer refuses to overwrite it.
 
 Save any pending edits and close rule sheets first. The command asks Menu Debug to quit before Dispatcher Debug. If Menu cannot quit, the update stops. **Restarting Dispatcher clears its in-memory history.** The command verifies the copied signatures and executables, starts both apps, and reports their paths, versions, build numbers, and PIDs. It also checks that the existing configuration and default browser are unchanged.
 
@@ -79,6 +81,8 @@ Both jobs run `scripts/build.sh build` to test and build the apps in `build/Deri
 Open [Release Actions](https://github.com/yorifuji/jc/actions/workflows/release.yml), select **Run workflow**, and run it from `main`. The `publish` input controls whether a release is published.
 
 Both apps share the same `MARKETING_VERSION` (`X.Y.Z`). The Git tag and release title are both `vX.Y.Z`. Update `CURRENT_PROJECT_VERSION` before a release.
+
+Put version-specific upgrade instructions in `docs/releases/vX.Y.Z.md`. When the file exists, the workflow prepends it to GitHub’s automatically generated release notes.
 
 - **Publish unchecked (default).** Runs unit tests for both schemes, Release builds, and PKG and DMG creation and verification. It also checks that the PKG `must-close` list includes both app bundle IDs. This job has read-only access and needs no environment or signing credentials. Build products are discarded. Run `make check` locally for the same package check.
 - **Publish checked.** Signs both apps, the PKG, and the DMG, then submits the DMG to Apple for notarization. After stapling and validating the ticket, the workflow copies `Junction.dmg` to `Junction_vX.Y.Z.dmg` and generates one build provenance attestation for both files. It verifies both files against the bundle, workflow, and `main` commit before creating the tag and publishing the release. Existing tags are never overwritten.

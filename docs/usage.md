@@ -163,9 +163,11 @@ When Junction Menu saves settings, it keeps one generation of the previous confi
 
 ## Update the apps
 
+Check the [release notes](https://github.com/yorifuji/jc/releases) for any steps specific to your version before installing.
+
 1. Save any unsaved changes under **Rules**. Consider using **Configuration File** > **Export…** to keep a copy elsewhere, including before your first save.
 2. Open `Junction.pkg` in the new DMG. Avoid opening external links during installation.
-3. The installer asks before quitting a running Junction or Junction Menu. Select **Close Applications and Install** to let the installer quit the target apps and update them. Your configuration remains in place.
+3. If the installer asks you to quit Junction or Junction Menu, choose **Close Applications and Install**. Your configuration remains in place.
 4. Apps do not restart automatically after an update. Open `Junction.app`, then `Junction Menu.app` from Applications. Check both versions and locations under **Information**, confirm the default browser under **General**, and test a URL under **Rules**.
 
 ## Troubleshooting

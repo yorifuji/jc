@@ -32,11 +32,12 @@ final class BrowserRegistrationTests {
   @Test @MainActor
   func launchesAsBackgroundAgent() async throws {
     let bundle = try dispatcherBundle()
+    #expect(bundle.bundleIdentifier == AppIdentity.dispatcherBundleID)
     #if DEBUG
-      #expect(bundle.bundleIdentifier == "com.yorifuji.Junction.debug")
+      #expect(bundle.bundleIdentifier == "dev.yorifuji.Junction.debug")
       #expect(AppIdentity.dispatcherName == "Junction Debug")
     #else
-      #expect(bundle.bundleIdentifier == "com.yorifuji.Junction")
+      #expect(bundle.bundleIdentifier == "dev.yorifuji.Junction")
       #expect(AppIdentity.dispatcherName == "Junction")
     #endif
     #expect(

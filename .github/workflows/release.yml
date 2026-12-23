@@ -94,5 +94,9 @@ jobs:
           TAG: ${{ steps.assets.outputs.tag }}
           VERSIONED_DMG: ${{ steps.assets.outputs.versioned_dmg }}
         run: |
+          notes=()
+          if [[ -f "docs/releases/$TAG.md" ]]; then
+            notes=(--notes-file "docs/releases/$TAG.md")
+          fi
           gh release create "$TAG" build/Junction.dmg "$VERSIONED_DMG" \
-            --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+            --target "$GITHUB_SHA" --title "$TAG" --generate-notes "${notes[@]}"
