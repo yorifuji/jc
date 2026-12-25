@@ -64,7 +64,7 @@ Junction only receives links sent to the macOS default browser. It cannot redire
 Starting with v0.28.0, both DMGs have a build provenance attestation. In the download folder, run the following commands with [GitHub CLI](https://cli.github.com/). Set `tag` to the release you downloaded and `dmg` to the filename on your Mac.
 
 ```sh
-tag=v0.29.0
+tag=v0.30.0
 dmg=Junction.dmg
 sha=$(gh release verify-asset "$tag" "$dmg" --repo yorifuji/jc \
   --format json --jq '.verificationResult.statement.subject[].digest.sha1 // empty') &&

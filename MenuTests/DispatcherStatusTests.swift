@@ -9,13 +9,13 @@ final class DispatcherStatusTests {
     let menu = try #require(Bundle(url: products.appending(path: "\(AppIdentity.menuName).app")))
     #expect(menu.bundleIdentifier == AppIdentity.menuBundleID)
     #if DEBUG
-      #expect(menu.bundleIdentifier == "dev.yorifuji.JunctionMenu.debug")
-      #expect(DispatcherStatus.bundleID == "dev.yorifuji.Junction.debug")
+      #expect(menu.bundleIdentifier == "dev.yorifuji.junction.menu.debug")
+      #expect(DispatcherStatus.bundleID == "dev.yorifuji.junction.debug")
       #expect(AppIdentity.dispatcherDisplayName == "Dispatcher Debug")
       #expect(AppIdentity.menuName == "Junction Menu Debug")
     #else
-      #expect(menu.bundleIdentifier == "dev.yorifuji.JunctionMenu")
-      #expect(DispatcherStatus.bundleID == "dev.yorifuji.Junction")
+      #expect(menu.bundleIdentifier == "dev.yorifuji.junction.menu")
+      #expect(DispatcherStatus.bundleID == "dev.yorifuji.junction")
       #expect(AppIdentity.dispatcherDisplayName == "Dispatcher")
       #expect(AppIdentity.menuName == "Junction Menu")
     #endif
