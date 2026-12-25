@@ -34,10 +34,10 @@ final class BrowserRegistrationTests {
     let bundle = try dispatcherBundle()
     #expect(bundle.bundleIdentifier == AppIdentity.dispatcherBundleID)
     #if DEBUG
-      #expect(bundle.bundleIdentifier == "dev.yorifuji.Junction.debug")
+      #expect(bundle.bundleIdentifier == "dev.yorifuji.junction.debug")
       #expect(AppIdentity.dispatcherName == "Junction Debug")
     #else
-      #expect(bundle.bundleIdentifier == "dev.yorifuji.Junction")
+      #expect(bundle.bundleIdentifier == "dev.yorifuji.junction")
       #expect(AppIdentity.dispatcherName == "Junction")
     #endif
     #expect(

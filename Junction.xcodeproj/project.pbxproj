@@ -286,13 +286,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 35;
+				CURRENT_PROJECT_VERSION = 36;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Dispatcher/Info.plist;
-				MARKETING_VERSION = 0.29.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.Junction.debug;
+				MARKETING_VERSION = 0.30.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.junction.debug;
 				PRODUCT_MODULE_NAME = Junction;
 				PRODUCT_NAME = "Junction Debug";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -305,7 +305,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 35;
+				CURRENT_PROJECT_VERSION = 36;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEPLOYMENT_POSTPROCESSING = YES;
@@ -313,8 +313,8 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = Dispatcher/Info.plist;
-				MARKETING_VERSION = 0.29.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.Junction;
+				MARKETING_VERSION = 0.30.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.junction;
 				PRODUCT_NAME = Junction;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
@@ -326,7 +326,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.JunctionTests;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.junction.tests;
 				PRODUCT_NAME = JunctionTests;
 			};
 			name = Debug;
@@ -337,7 +337,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.JunctionTests;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.junction.tests;
 				PRODUCT_NAME = JunctionTests;
 			};
 			name = Release;
@@ -366,7 +366,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.JunctionCoreTests;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.junction.core.tests;
 				PRODUCT_NAME = JunctionCoreTests;
 			};
 			name = Debug;
@@ -377,7 +377,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.JunctionCoreTests;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.junction.core.tests;
 				PRODUCT_NAME = JunctionCoreTests;
 			};
 			name = Release;
@@ -388,14 +388,14 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 35;
+				CURRENT_PROJECT_VERSION = 36;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "$(PRODUCT_NAME)";
 				INFOPLIST_KEY_LSUIElement = YES;
-				MARKETING_VERSION = 0.29.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.JunctionMenu.debug;
+				MARKETING_VERSION = 0.30.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.junction.menu.debug;
 				PRODUCT_MODULE_NAME = JunctionMenu;
 				PRODUCT_NAME = "Junction Menu Debug";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -408,7 +408,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 35;
+				CURRENT_PROJECT_VERSION = 36;
 				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEPLOYMENT_POSTPROCESSING = YES;
@@ -416,8 +416,8 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSUIElement = YES;
-				MARKETING_VERSION = 0.29.0;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.JunctionMenu;
+				MARKETING_VERSION = 0.30.0;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.junction.menu;
 				PRODUCT_MODULE_NAME = JunctionMenu;
 				PRODUCT_NAME = "Junction Menu";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -430,7 +430,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.JunctionMenuTests;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.junction.menu.tests;
 				PRODUCT_NAME = JunctionMenuTests;
 			};
 			name = Debug;
@@ -441,7 +441,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				GENERATE_INFOPLIST_FILE = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.JunctionMenuTests;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.yorifuji.junction.menu.tests;
 				PRODUCT_NAME = JunctionMenuTests;
 			};
 			name = Release;

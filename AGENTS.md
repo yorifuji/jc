@@ -20,8 +20,8 @@ Both Debug and Release builds target Apple Silicon (arm64). Use Debug during dev
 
 | Configuration | Dispatcher and bundle ID | Menu and bundle ID | Configuration directory under `~/Library/Application Support/` |
 |---|---|---|---|
-| Debug | `Junction Debug.app`<br>`dev.yorifuji.Junction.debug` | `Junction Menu Debug.app`<br>`dev.yorifuji.JunctionMenu.debug` | `Junction Debug/config.json` |
-| Release | `Junction.app`<br>`dev.yorifuji.Junction` | `Junction Menu.app`<br>`dev.yorifuji.JunctionMenu` | `Junction/config.json` |
+| Debug | `Junction Debug.app`<br>`dev.yorifuji.junction.debug` | `Junction Menu Debug.app`<br>`dev.yorifuji.junction.menu.debug` | `Junction Debug/config.json` |
+| Release | `Junction.app`<br>`dev.yorifuji.junction` | `Junction Menu.app`<br>`dev.yorifuji.junction.menu` | `Junction/config.json` |
 
 **General** manages the login item, history, and default browser independently of the rule editor. Keep these controls available when the configuration is missing or unreadable. **Information** reports the running apps for the same build configuration. The Dispatcher display name is **Dispatcher Debug** for Debug and **Dispatcher** for Release. In Debug, **Set Junction Debug as Default…** targets `Junction Debug.app`.
 
