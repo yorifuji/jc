@@ -82,7 +82,7 @@ for index in 0 1; do
   plutil -replace "$index.BundleIsRelocatable" -bool false "$work/apps.plist"
 done
 pkgbuild --root "$work/apps" --component-plist "$work/apps.plist" --install-location /Applications \
-  --identifier "$package_id" --version "$version" "$work/Junction.pkg"
+  --identifier "$package_id" --version "$version" --scripts scripts/pkg "$work/Junction.pkg"
 minimum=$(plutil -extract LSMinimumSystemVersion raw "$dispatcher/Contents/Info.plist")
 cat > "$work/Distribution.xml" <<XML
 <installer-gui-script minSpecVersion="2">
@@ -104,8 +104,10 @@ cat > "$work/Distribution.xml" <<XML
 XML
 "${package[@]}" "$pkg"
 
-# Verify the PKG shutdown targets against the bundle IDs of both included apps.
 pkgutil --expand "$pkg" "$work/expanded"
+xmllint --xpath '/pkg-info/scripts/postinstall' "$work/expanded/Junction.pkg/PackageInfo" >/dev/null
+
+# Verify the PKG shutdown targets against the bundle IDs of both included apps.
 for app in "$dispatcher" "$menu"; do
   id=$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")
   if ! xmllint --xpath "/installer-gui-script/pkg-ref[@id='$package_id']/must-close/app[@id='$id']" \

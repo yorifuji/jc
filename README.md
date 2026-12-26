@@ -53,7 +53,7 @@ You need an Apple Silicon Mac with macOS 14 or later and Google Chrome Stable. O
 
 1. Download the signed and notarized [`Junction.dmg`](https://github.com/yorifuji/jc/releases/latest/download/Junction.dmg), open it, and run `Junction.pkg`. [GitHub Releases](https://github.com/yorifuji/jc/releases/latest) also provides an identical copy named `Junction_vX.Y.Z.dmg`.
 2. In Applications, open **Junction** once. It runs in the background and initially sends unmatched links to Chrome's `Default` profile.
-3. Open **Junction Menu**. Click the branch icon in the menu bar, then go to **Settings** → **Rules**. Choose a default profile, add a rule, test a URL, and click **Save**.
+3. The installer opens **Junction Menu**. Click the branch icon in the menu bar, then go to **Settings** → **Rules**. Choose a default profile, add a rule, test a URL, and click **Save**.
 4. In **General**, choose **Set Junction as Default…** and confirm the change in macOS. Open a link from another app to try it.
 
 Junction only receives links sent to the macOS default browser. It cannot redirect navigation inside Chrome or links opened explicitly in another browser. See the [user guide](docs/usage.md) for [updates](docs/usage.md#update-the-apps), [troubleshooting](docs/usage.md#troubleshooting), and [removal](docs/usage.md#uninstall).

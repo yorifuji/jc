@@ -19,7 +19,7 @@ Both apps follow the macOS language preference. They support English and Japanes
 
 ## Quick start
 
-1. Open `Junction Menu.app` and click the branch icon in the menu bar. Open **Settings** (slider icon) at the top right and select **Rules**. If profiles share a display name, distinguish them by directory names such as `Default` or `Profile 3`.
+1. The installer opens Junction Menu. Click the branch icon in the menu bar, then open **Settings** (slider icon) at the top right and select **Rules**. If the icon is missing, open `Junction Menu.app` from Applications. If profiles share a display name, distinguish them by directory names such as `Default` or `Profile 3`.
 2. Choose the profile you normally use under **Default**. Paste a link into **URL Test**, then choose a pattern and destination with **Add from This URL**.
 3. Check a matching URL and a non-matching URL. Click **Save** (⌘S).
 4. Under **General**, click **Set Junction as Default…**. If macOS asks, select Junction, then confirm that **Default Browser** shows **Set**. Skip this step if it is already configured.
@@ -168,7 +168,7 @@ Check the [release notes](https://github.com/yorifuji/jc/releases) for any steps
 1. Save any unsaved changes under **Rules**. Consider using **Configuration File** > **Export…** to keep a copy elsewhere, including before your first save.
 2. Open `Junction.pkg` in the new DMG. Avoid opening external links during installation.
 3. If the installer asks you to quit Junction or Junction Menu, choose **Close Applications and Install**. Your configuration remains in place.
-4. Apps do not restart automatically after an update. Open `Junction.app`, then `Junction Menu.app` from Applications. Check both versions and locations under **Information**, confirm the default browser under **General**, and test a URL under **Rules**.
+4. Junction Menu opens after installation. Click the branch icon in the menu bar and open **Settings**. Confirm the default browser under **General** and test a URL under **Rules**. When Junction is the default browser, macOS opens Dispatcher the next time you open an external link.
 
 ## Troubleshooting
 
