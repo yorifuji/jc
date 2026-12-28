@@ -65,7 +65,7 @@ jobs:
           VERSION: ${{ steps.package.outputs.version }}
         run: |
           tag="v$VERSION"
-          versioned_dmg="build/Junction_${tag}.dmg"
+          versioned_dmg="build/Junction-${tag}.dmg"
           cp build/Junction.dmg "$versioned_dmg"
           printf 'tag=%s\nversioned_dmg=%s\n' "$tag" "$versioned_dmg" >> "$GITHUB_OUTPUT"
 

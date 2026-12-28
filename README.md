@@ -51,7 +51,7 @@ The order matters when two rules could match the same link.
 
 You need an Apple Silicon Mac with macOS 14 or later and Google Chrome Stable. Open each Chrome profile at least once so Junction can detect it. The interface supports English and Japanese.
 
-1. Download the signed and notarized [`Junction.dmg`](https://github.com/yorifuji/jc/releases/latest/download/Junction.dmg), open it, and run `Junction.pkg`. [GitHub Releases](https://github.com/yorifuji/jc/releases/latest) also provides an identical copy named `Junction_vX.Y.Z.dmg`.
+1. Download the signed and notarized [`Junction.dmg`](https://github.com/yorifuji/jc/releases/latest/download/Junction.dmg), open it, and run `Junction.pkg`. [GitHub Releases](https://github.com/yorifuji/jc/releases/latest) also provides an identical copy named `Junction-vX.Y.Z.dmg`.
 2. In Applications, open **Junction** once. It runs in the background and initially sends unmatched links to Chrome's `Default` profile.
 3. The installer opens **Junction Menu**. Click the branch icon in the menu bar, then go to **Settings** → **Rules**. Choose a default profile, add a rule, test a URL, and click **Save**.
 4. In **General**, choose **Set Junction as Default…** and confirm the change in macOS. Open a link from another app to try it.
