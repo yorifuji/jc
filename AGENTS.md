@@ -85,7 +85,7 @@ Both apps share the same `MARKETING_VERSION` (`X.Y.Z`). The Git tag and release 
 Put version-specific upgrade instructions in `docs/releases/vX.Y.Z.md`. When the file exists, the workflow prepends it to GitHub’s automatically generated release notes.
 
 - **Publish unchecked (default).** Runs unit tests for both schemes, Release builds, and PKG and DMG creation and verification. It also checks that the PKG `must-close` list includes both app bundle IDs. This job has read-only access and needs no environment or signing credentials. Build products are discarded. Run `make check` locally for the same package check.
-- **Publish checked.** Signs both apps, the PKG, and the DMG, then submits the DMG to Apple for notarization. After stapling and validating the ticket, the workflow copies `Junction.dmg` to `Junction_vX.Y.Z.dmg` and generates one build provenance attestation for both files. It verifies both files against the bundle, workflow, and `main` commit before creating the tag and publishing the release. Existing tags are never overwritten.
+- **Publish checked.** Signs both apps, the PKG, and the DMG, then submits the DMG to Apple for notarization. After stapling and validating the ticket, the workflow copies `Junction.dmg` to `Junction-vX.Y.Z.dmg` and generates one build provenance attestation for both files. It verifies both files against the bundle, workflow, and `main` commit before creating the tag and publishing the release. Existing tags are never overwritten.
 
 ### Initial signing setup
 
