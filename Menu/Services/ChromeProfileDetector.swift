@@ -56,7 +56,7 @@ struct ChromeProfileDetector: Sendable {
     let orderedDirectories = profile["profiles_order"] as? [String] ?? []
     var seen = Set<String>()
     return (orderedDirectories + infoCache.keys.sorted()).compactMap { directory in
-      guard seen.insert(directory).inserted, ConfigurationLoader.isSafeProfile(directory),
+      guard seen.insert(directory).inserted, Configuration.isSafeProfile(directory),
         let values = infoCache[directory] as? [String: Any],
         values["is_omitted"] as? Bool != true,
         values["is_ephemeral"] as? Bool != true,
@@ -71,7 +71,7 @@ struct ChromeProfileDetector: Sendable {
       }
       var profile = ChromeProfile(directory: directory, name: name, accountName: accountName)
       if let filename = values["gaia_picture_file_name"] as? String,
-        ConfigurationLoader.isSafeProfile(filename)
+        Configuration.isSafeProfile(filename)
       {
         profile.pictureURL = userDataDirectory.appending(component: directory)
           .appending(component: filename)
