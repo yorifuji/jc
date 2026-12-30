@@ -19,7 +19,7 @@ public struct ConfigurationLoader: Sendable {
 
   package func loadIfPresent() throws -> Configuration? {
     if let data = try readDataIfPresent() {
-      return try Self.decodeAndValidate(data)
+      return try Configuration.decode(data)
     }
     // Keep incoming links from using the initial configuration during recovery.
     if try backupExists() { throw ConfigurationError.recoveryRequired }
@@ -54,7 +54,7 @@ public struct ConfigurationLoader: Sendable {
     }
     let configuration = try readConfiguration()
     do {
-      try Self.encode(configuration).write(to: destination, options: .atomic)
+      try configuration.encoded().write(to: destination, options: .atomic)
     } catch {
       throw ConfigurationError.exportFailed
     }
@@ -69,7 +69,7 @@ public struct ConfigurationLoader: Sendable {
   package func stateForEditing() throws -> FileState {
     guard let data = try readDataIfPresent() else { return .missing }
     do {
-      return .saved(try Self.decodeAndValidate(data))
+      return .saved(try Configuration.decode(data))
     } catch {
       // Detect external changes even when recovering a damaged configuration.
       return .invalid(data, error.localizedDescription)
@@ -77,7 +77,7 @@ public struct ConfigurationLoader: Sendable {
   }
 
   package func save(_ configuration: Configuration, replacing original: FileState) throws {
-    try Self.validate(configuration)
+    try configuration.validate()
     let unchanged: Bool
     if case .invalid(let data, _) = original {
       // Compare only the original bytes during recovery. Unknown keys can be reported in any order.
@@ -89,7 +89,7 @@ public struct ConfigurationLoader: Sendable {
     guard original != .saved(configuration) else { return }
 
     do {
-      let data = try Self.encode(configuration)
+      let data = try configuration.encoded()
       switch original {
       case .saved:
         try replaceWithBackup(data)
@@ -134,53 +134,16 @@ public struct ConfigurationLoader: Sendable {
       options: .withoutDeletingBackupItem)
   }
 
-  private static func encode(_ configuration: Configuration) throws -> Data {
-    let encoder = JSONEncoder()
-    encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-    return try encoder.encode(configuration)
-  }
-
-  private static func decodeAndValidate(_ data: Data) throws -> Configuration {
-    let configuration: Configuration
-    do {
-      configuration = try JSONDecoder().decode(Configuration.self, from: data)
-    } catch let error as ConfigurationError {
-      throw error
-    } catch {
-      throw ConfigurationError.invalidJSON
-    }
-    try validate(configuration)
-    return configuration
-  }
-
-  private static func validate(_ configuration: Configuration) throws {
-    guard isSafeProfile(configuration.defaultProfile) else {
-      throw ConfigurationError.invalidProfile
-    }
-    for rule in configuration.rules {
-      guard isSafeProfile(rule.profile) else { throw ConfigurationError.invalidProfile }
-      guard rule.hasValidPattern else { throw ConfigurationError.invalidPattern(rule.pattern) }
-    }
-  }
-
   private func createInitialConfiguration() throws -> Configuration {
     let initial = Configuration.initial
     do {
       try FileManager.default.createDirectory(
         at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-      try Self.encode(initial).write(to: fileURL, options: .withoutOverwriting)
+      try initial.encoded().write(to: fileURL, options: .withoutOverwriting)
     } catch {
       throw ConfigurationError.createFailed
     }
     return initial
-  }
-
-  package static func isSafeProfile(_ profile: String) -> Bool {
-    guard !profile.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-      profile != ".", profile != ".."
-    else { return false }
-    return !profile.contains("/") && !profile.contains("\\")
-      && profile.unicodeScalars.allSatisfy { !CharacterSet.controlCharacters.contains($0) }
   }
 }
 
@@ -192,10 +155,6 @@ private enum ConfigurationError: LocalizedError {
   case protectedDestination
   case backupFailed
   case createFailed
-  case invalidJSON
-  case unknownKey(String, ruleIndex: Int?)
-  case invalidProfile
-  case invalidPattern(String)
   case configurationChanged
   case saveFailed
 
@@ -214,50 +173,10 @@ private enum ConfigurationError: LocalizedError {
       String(localized: "Choose a location other than the active configuration file or its backup.")
     case .exportFailed: String(localized: "Couldn’t export the settings.")
     case .createFailed: String(localized: "Couldn’t create the configuration file.")
-    case .invalidJSON:
-      String(localized: "The configuration file contains invalid JSON or has an unexpected format.")
-    case .unknownKey(let key, let index):
-      if let index {
-        if key == "enable" {
-          String(
-            localized: "Rule \(index + 1) contains the unknown key “\(key)”. Use “enabled” instead."
-          )
-        } else {
-          String(
-            localized: "Rule \(index + 1) contains the unknown key “\(key)”. Check the key name.")
-        }
-      } else {
-        String(
-          localized: "The configuration contains the unknown key “\(key)”. Check the key name.")
-      }
-    case .invalidProfile: String(localized: "Check the profile directory name.")
-    case .invalidPattern(let pattern):
-      String(localized: "“\(pattern)” is not a valid domain pattern.")
     case .configurationChanged:
       String(
         localized: "The settings were changed or deleted outside Junction. Reload before editing.")
     case .saveFailed: String(localized: "Couldn’t save the configuration file.")
     }
-  }
-}
-
-private struct JSONKey: CodingKey {
-  let stringValue: String
-  var intValue: Int? { nil }
-
-  init(stringValue: String) { self.stringValue = stringValue }
-  init?(intValue: Int) { return nil }
-}
-
-extension Decoder {
-  func checkedContainer<Key: CodingKey>(
-    keyedBy type: Key.Type
-  ) throws -> KeyedDecodingContainer<Key> {
-    // Decoding normally ignores keys that cannot be converted to CodingKeys.
-    let keys = try container(keyedBy: JSONKey.self).allKeys
-    if let unknown = keys.first(where: { Key(stringValue: $0.stringValue) == nil }) {
-      throw ConfigurationError.unknownKey(unknown.stringValue, ruleIndex: codingPath.last?.intValue)
-    }
-    return try container(keyedBy: type)
   }
 }
