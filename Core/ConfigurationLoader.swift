@@ -108,7 +108,7 @@ public struct ConfigurationLoader: Sendable {
     }
   }
 
-  private func backupExists() throws -> Bool {
+  package func backupExists() throws -> Bool {
     do {
       let attributes = try FileManager.default.attributesOfItem(
         atPath: backupURL.path(percentEncoded: false))
@@ -164,7 +164,7 @@ public struct ConfigurationLoader: Sendable {
   }
 
   private func createInitialConfiguration() throws -> Configuration {
-    let initial = Configuration(defaultProfile: "Default", rules: [])
+    let initial = Configuration.initial
     do {
       try FileManager.default.createDirectory(
         at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)

@@ -65,14 +65,7 @@ private struct ConfigurationDocumentView: View {
           ContentUnavailableView(
             "Configuration File Missing", systemImage: "doc",
             description: Text(
-              editor.document.hasBackup
-                ? String(
-                  localized:
-                    "Choose Restore Previous Settings from Configuration File, then click Save.")
-                : String(
-                  localized:
-                    "Open \(AppIdentity.dispatcherName).app once or import settings from Configuration File."
-                )))
+              "Choose Restore Previous Settings from Configuration File, then click Save."))
         }
       }
     }
@@ -131,7 +124,7 @@ private struct SaveControls: View {
       }
       .buttonStyle(.borderedProminent)
       .keyboardShortcut("s")
-      .disabled(!document.hasChanges)
+      .disabled(!document.canSave)
     }
     .alert(
       "Couldn’t Save Settings",

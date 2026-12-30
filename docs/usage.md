@@ -15,13 +15,12 @@ Both apps follow the macOS language preference. They support English and Japanes
 
 1. Open each Chrome profile you plan to use at least once in Google Chrome Stable.
 2. Download either `Junction.dmg` or `Junction-vX.Y.Z.dmg` from [GitHub Releases](https://github.com/yorifuji/jc/releases). Both files are identical. Open the DMG and run `Junction.pkg` to install both apps in Applications.
-3. Open `Junction.app` from Applications once. Dispatcher runs in the background without a window. On first launch, it creates a configuration that opens every link in `Default`. Check its status in Junction Menu's **Information** settings.
 
 ## Quick start
 
 1. The installer opens Junction Menu. Click the branch icon in the menu bar, then open **Settings** (slider icon) at the top right and select **Rules**. If the icon is missing, open `Junction Menu.app` from Applications. If profiles share a display name, distinguish them by directory names such as `Default` or `Profile 3`.
-2. Choose the profile you normally use under **Default**. Paste a link into **URL Test**, then choose a pattern and destination with **Add from This URL**.
-3. Check a matching URL and a non-matching URL. Click **Save** (⌘S).
+2. On first use, **Rules** starts with Chrome's `Default` profile and an empty rule list. Choose the profile you normally use under **Default**. Paste a link into **URL Test**, then choose a pattern and destination with **Add from This URL**.
+3. Check a matching URL and a non-matching URL. Click **Save** (⌘S) to create your configuration. You can also save the initial settings as they are.
 4. Under **General**, click **Set Junction as Default…**. If macOS asks, select Junction, then confirm that **Default Browser** shows **Set**. Skip this step if it is already configured.
 5. Open a link from an external app such as Mail and confirm that it reaches the intended profile.
 
@@ -158,7 +157,7 @@ When Junction Menu saves settings, it keeps one generation of the previous confi
 ### If the configuration is missing
 
 - **A backup exists.** Junction pauses routing. In Junction Menu, use **Rules** > **Configuration File** > **Restore Previous Settings**, verify the destinations, then save. Links received while routing was paused are not resent automatically. Reopen them after restoring.
-- **Neither configuration nor backup exists.** This is treated as a first launch. Opening Junction directly or receiving a link creates a configuration that sends everything to `Default`. Import and save an existing export before opening work links.
+- **Neither configuration nor backup exists.** Open **Settings** → **Rules** to edit or import settings. Junction Menu creates the file only when you click **Save**. If you open Junction directly or send it a link first, Dispatcher creates the file with `Default` and no rules. Save your settings before opening work links.
 - **The JSON is damaged or has an unknown key.** Junction does not rewrite the file. Fix it directly or restore a valid backup or export. If a recovery file is also unreadable, select another valid file.
 
 ## Update the apps

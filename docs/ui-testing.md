@@ -69,6 +69,12 @@ Use only the temporary Debug apps. Note both PIDs under **Information**. With an
 
 A Dispatcher under another path must stay running. With no matching Dispatcher, the menu should still quit. An external quit request to Menu alone should leave Dispatcher running so `make install` can stop and relaunch each process separately.
 
+## Check first launch
+
+Use a fresh temporary home from the setup below. Skip the step that writes `config.json` and leave Dispatcher closed. Open **Settings** → **Rules**. Verify that the list is empty, **Default** shows **UI Test - Default**, and **Save** is enabled. Close the window without editing. There should be no discard prompt and no configuration file.
+
+Reopen **Rules**, add a rule for `example.com` using `Profile 1`, and check the match in **URL Test**. Click **Save** and reload. Verify that the rule persists and only `config.json` exists in the configuration directory.
+
 ## Check recovery messaging
 
 In the temporary directory created by the setup below, move `config.json` to `config.json.bak` and reload settings. The recovery notice appears. Choose **Configuration File** > **Restore Previous Settings** and check the pre-save settings. Unknown-key validation and routing while settings are missing are covered by unit tests.

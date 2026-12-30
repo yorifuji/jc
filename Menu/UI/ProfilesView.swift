@@ -71,7 +71,7 @@ struct ProfilesView: View {
         Label(message, systemImage: "exclamationmark.triangle")
           .fixedSize(horizontal: false, vertical: true)
       } else if case .missing = settings {
-        Text("Open \(AppIdentity.dispatcherName).app once to create the configuration file.")
+        Text("Set up routing in Settings → Rules.")
           .foregroundStyle(.secondary)
       }
       if recordsHistory {

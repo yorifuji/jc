@@ -103,8 +103,6 @@
 "Not running" = "Not running";
 "Not set" = "Not set";
 "Open %@ at login" = "Open %@ at login";
-"Open %@.app once or import settings from Configuration File." = "Open %@.app once or import settings from Configuration File.";
-"Open %@.app once to create the configuration file." = "Open %@.app once to create the configuration file.";
 "Open System Settings" = "Open System Settings";
 "Open a new tab in %@" = "Open a new tab in %@";
 "Open with Profile" = "Open with Profile";
@@ -132,9 +130,11 @@
 "Rules" = "Rules";
 "Running" = "Running";
 "Save" = "Save";
+"Save to create the configuration file." = "Save to create the configuration file.";
 "Saved" = "Saved";
 "Set %@ as Default…" = "Set %@ as Default…";
 "Set" = "Set";
+"Set up routing in Settings → Rules." = "Set up routing in Settings → Rules.";
 "Settings (⌘,)" = "Settings (⌘,)";
 "Settings" = "Settings";
 "Show Configuration File in Finder" = "Show Configuration File in Finder";

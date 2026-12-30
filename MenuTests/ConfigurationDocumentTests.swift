@@ -23,6 +23,54 @@ final class ConfigurationDocumentTests {
     ])
 
   @Test
+  func firstLaunchCanSaveDefaultsWithoutPromptingToDiscardAnUntouchedDraft() throws {
+    let nested = directory.appending(path: "Junction/config.json")
+    let store = ConfigurationLoader(fileURL: nested)
+    var document = try ConfigurationDocument(loader: store)
+    let initial = Configuration(defaultProfile: "Default", rules: [])
+    #expect(document.draft?.configuration == initial)
+    #expect(!document.hasChanges)
+    #expect(document.canSave)
+    #expect(!document.canExport)
+    #expect(!FileManager.default.fileExists(atPath: nested.deletingLastPathComponent().path))
+
+    document.draft?.defaultProfile = "Work"
+    #expect(document.hasChanges)
+    document.draft?.defaultProfile = "Default"
+    #expect(!document.hasChanges)
+    try document.save()
+    #expect(try store.readConfiguration() == initial)
+    #expect(document.canExport)
+    #expect(!document.canSave)
+    #expect(!document.hasBackup)
+  }
+
+  @Test
+  func firstLaunchPreviewsEditsWithoutCreatingOrOverwritingSettings() throws {
+    var document = try ConfigurationDocument(loader: loader)
+    document.draft?.apply(imported.rules[0], to: nil)
+    let draft = try #require(document.draft)
+    #expect(document.hasChanges)
+    let preview = RulesPreview(draft: draft, profiles: .success([]))
+    #expect(preview.result(for: "https://example.com/team/app")?.directory == "Profile 3")
+    #expect(try loader.loadIfPresent() == nil)
+
+    try JSONEncoder().encode(imported).write(to: file)
+    #expect(throws: (any Error).self) { try document.save() }
+    #expect(document.draft?.configuration == draft.configuration)
+    #expect(try loader.readConfiguration() == imported)
+  }
+
+  @Test
+  func damagedSettingsWithoutBackupNeverGetAnInitialDraft() throws {
+    try Data("{".utf8).write(to: file)
+    let document = try ConfigurationDocument(loader: loader)
+    #expect(document.draft == nil)
+    #expect(!document.canSave)
+    #expect(try Data(contentsOf: file) == Data("{".utf8))
+  }
+
+  @Test
   func importAndRestoreArePreviewedBeforeTheyAreSaved() throws {
     let initial = try loader.load()
     var document = try ConfigurationDocument(loader: loader)

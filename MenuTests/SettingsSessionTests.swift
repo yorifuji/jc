@@ -15,6 +15,23 @@ final class SettingsSessionTests {
   deinit { try? FileManager.default.removeItem(at: directory) }
 
   @Test
+  func firstLaunchSavesEditedRulesWithoutStartingDispatcher() async throws {
+    let session = SettingsSession()
+    await session.loadEditorIfNeeded(loader: loader, detector: detector)
+    let editor = try #require(session.editor)
+    #expect(!session.hasChanges)
+    let rule = RoutingRule(pattern: "example.com", profile: "Work")
+    editor.document.draft?.apply(rule, to: nil)
+    #expect(session.hasChanges)
+    #expect(try loader.loadIfPresent() == nil)
+    try editor.document.save()
+    #expect(!session.hasChanges)
+    #expect(
+      try loader.readConfiguration() == Configuration(defaultProfile: "Default", rules: [rule]))
+    #expect(!editor.document.hasBackup)
+  }
+
+  @Test
   func historyStartsRuleAdditionBeforeOrAfterLoadingWithoutSaving() async throws {
     let saved = try loader.load()
     let profile = directory.appending(component: "Default")
