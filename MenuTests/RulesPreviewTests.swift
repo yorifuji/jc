@@ -4,6 +4,25 @@ import Testing
 
 struct RulesPreviewTests {
   @Test
+  func previewTracksTheMatchingEntryAcrossMovesAndEdits() {
+    let rule = RoutingRule(pattern: "example.com", profile: "Work")
+    var draft = ConfigurationDraft(Configuration(defaultProfile: "Default", rules: [rule, rule]))
+    let original = draft.entries[0].id
+    let url = "https://example.com"
+    func match() -> RulesPreview.Row? {
+      RulesPreview(draft: draft, profiles: .success([])).result(for: url)
+    }
+    #expect(match()?.entry?.id == original)
+    draft.move(from: [1], to: 0)
+    #expect(match()?.entry?.id == draft.entries[0].id)
+    draft[enabled: draft.entries[0].id] = false
+    draft.apply(RoutingRule(pattern: "example.com", profile: "Home"), to: original)
+    #expect(match()?.entry?.id == original)
+    #expect(match()?.priority == 2)
+    #expect(match()?.directory == "Home")
+  }
+
+  @Test
   func previewsRulesDefaultAndMissingProfiles() {
     let config = Configuration(
       defaultProfile: "Default",
@@ -16,11 +35,11 @@ struct RulesPreviewTests {
       ChromeProfile(directory: "Default", name: "Same", accountName: nil),
     ]
     let preview = RulesPreview(draft: ConfigurationDraft(config), profiles: .success(profiles))
-    #expect(preview.rows.map(\.row.priority) == [1, 2])
-    #expect(preview.rows[0].row.name == "Same")
-    #expect(preview.rows[1].row.isMissing)
+    #expect(preview.rows.map(\.priority) == [1, 2])
+    #expect(preview.rows[0].name == "Same")
+    #expect(preview.rows[1].isMissing)
     #expect(preview.defaultRow.priority == nil)
-    #expect(preview.result(for: "  https://example.com/path\n") == preview.rows[0].row)
+    #expect(preview.result(for: "  https://example.com/path\n") == preview.rows[0])
     #expect(preview.result(for: "https://elsewhere.test") == preview.defaultRow)
     #expect(preview.defaultRow.name == "Same")
     #expect(preview.defaultRow.directory == "Default")
@@ -37,19 +56,19 @@ struct RulesPreviewTests {
       RulesPreview(draft: draft, profiles: .success([]))
     }
 
-    #expect(preview().rows.map(\.row.warning) == [nil, .shadowed(by: 0)])
+    #expect(preview().rows.map(\.warning) == [nil, .shadowed(by: 0)])
     #expect(preview().defaultRow.warning == nil)
     #expect(preview().result(for: url)?.directory == "Default")
     draft.move(from: [1], to: 0)
-    #expect(preview().rows.map(\.row.warning) == [nil, nil])
+    #expect(preview().rows.map(\.warning) == [nil, nil])
     #expect(preview().result(for: url)?.directory == "Work")
 
     draft.apply(specific, to: nil)
-    #expect(preview().rows.last?.row.warning == .duplicate(of: 0))
+    #expect(preview().rows.last?.warning == .duplicate(of: 0))
     draft.apply(general, to: draft.entries[0].id)
-    #expect(preview().rows.map(\.row.warning) == [nil, .duplicate(of: 0), .shadowed(by: 0)])
+    #expect(preview().rows.map(\.warning) == [nil, .duplicate(of: 0), .shadowed(by: 0)])
     draft.remove(draft.entries[0].id)
-    #expect(preview().rows.map(\.row.warning) == [nil, .shadowed(by: 0)])
+    #expect(preview().rows.map(\.warning) == [nil, .shadowed(by: 0)])
   }
 
   @Test

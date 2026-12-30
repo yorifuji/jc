@@ -36,7 +36,7 @@ struct ConfigurationDraftTests {
     #expect(preview().result(for: url)?.directory == "Profile 3")
     draft.move(from: [1], to: 0)
     #expect(draft.entries.map(\.id) == [ids[1], ids[0]])
-    #expect(preview().rows.map(\.entry.id) == [ids[1], ids[0]])
+    #expect(preview().rows.compactMap(\.id) == [ids[1], ids[0]])
     #expect(preview().result(for: url)?.directory == "Default")
     draft.move(from: [0], to: 2)
     #expect(draft.configuration == initial)
@@ -70,19 +70,19 @@ struct ConfigurationDraftTests {
     }
 
     #expect(preview().enabledCount == 2)
-    #expect(preview().rows[1].row.warning == .shadowed(by: 0))
+    #expect(preview().rows[1].warning == .shadowed(by: 0))
     draft[enabled: ids[0]] = false
     #expect(preview().enabledCount == 1)
     #expect(draft.entries.map(\.id) == ids)
-    #expect(preview().rows.map(\.row.warning) == [nil, nil])
+    #expect(preview().rows.map(\.warning) == [nil, nil])
     #expect(preview().result(for: url)?.priority == 2)
     draft[enabled: ids[1]] = false
     #expect(preview().enabledCount == 0)
     #expect(preview().result(for: url) == preview().defaultRow)
     draft[enabled: ids[0]] = true
-    #expect(preview().rows[1].row.warning == nil)
+    #expect(preview().rows[1].warning == nil)
     draft[enabled: ids[1]] = true
     #expect(draft.configuration == initial)
-    #expect(preview().rows[1].row.warning == .shadowed(by: 0))
+    #expect(preview().rows[1].warning == .shadowed(by: 0))
   }
 }

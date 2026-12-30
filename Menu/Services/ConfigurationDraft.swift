@@ -3,7 +3,7 @@ import JunctionCore
 import SwiftUI
 
 struct ConfigurationDraft {
-  struct Entry: Identifiable {
+  struct Entry: Identifiable, Equatable {
     let id = UUID()
     var rule: RoutingRule
   }
