@@ -3,13 +3,15 @@ import Testing
 
 struct URLHistoryTests {
   @Test
-  func overwritesOldestEntriesAtCapacity() throws {
+  func keepsTheNewestTwentyLinksInArrivalOrderAcrossBatches() throws {
     var history = URLHistory()
-    history.record(try (0..<45).map { try #require(URL(string: "https://example.com/\($0)")) })
+    let urls = try (0..<45).map { try #require(URL(string: "https://example.com/\($0)")) }
+    history.record(Array(urls.prefix(35)))
+    let retainedIDs = history.entries.prefix(10).map(\.id)
+    history.record(Array(urls.suffix(10)))
 
-    #expect(history.entries.count == 20)
-    #expect(history.entries.first?.url.path == "/44")
-    #expect(history.entries.last?.url.path == "/25")
+    #expect(history.entries.map(\.url) == Array(urls.suffix(20).reversed()))
+    #expect(history.entries.suffix(10).map(\.id) == retainedIDs)
   }
 
   @Test
