@@ -103,8 +103,6 @@
 "Not running" = "未起動";
 "Not set" = "未設定";
 "Open %@ at login" = "ログイン時に %@ を起動";
-"Open %@.app once or import settings from Configuration File." = "%@.app を一度開くか、「設定ファイル」からインポートしてください。";
-"Open %@.app once to create the configuration file." = "%@.app を一度開くと設定ファイルが作成されます。";
 "Open System Settings" = "システム設定で開く";
 "Open a new tab in %@" = "%@ で新しいタブを開く";
 "Open with Profile" = "プロファイルで開く";
@@ -132,9 +130,11 @@
 "Rules" = "ルール";
 "Running" = "稼働中";
 "Save" = "保存";
+"Save to create the configuration file." = "「保存」で設定ファイルを作成します。";
 "Saved" = "保存済み";
 "Set %@ as Default…" = "%@ を既定にする…";
 "Set" = "設定済み";
+"Set up routing in Settings → Rules." = "「設定」→「ルール」でリンクの振り分けを設定できます。";
 "Settings (⌘,)" = "設定（⌘,）";
 "Settings" = "設定";
 "Show Configuration File in Finder" = "設定ファイルを Finder で表示";

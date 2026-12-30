@@ -11,17 +11,24 @@ struct ConfigurationDocument: Sendable {
   init(loader: ConfigurationLoader = .standard) throws {
     self.loader = loader
     file = try loader.stateForEditing()
-    if case .saved(let configuration) = file {
-      draft = ConfigurationDraft(configuration)
+    if file == .missing {
+      hasBackup = try loader.backupExists()
+      if !hasBackup { draft = ConfigurationDraft(.initial) }
+    } else {
+      hasBackup = (try? loader.backupExists()) == true
+      if case .saved(let configuration) = file {
+        draft = ConfigurationDraft(configuration)
+      }
     }
-    hasBackup = Self.hasBackup(at: loader.backupURL)
   }
 
-  private static func hasBackup(at url: URL) -> Bool {
-    (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
+  // The initial draft can be saved as-is, but opening it alone needs no discard prompt.
+  private var isInitialDraft: Bool {
+    file == .missing && preview == nil && draft?.configuration == .initial
   }
 
-  var hasChanges: Bool { draft.map { .saved($0.configuration) != file } ?? false }
+  var canSave: Bool { draft.map { .saved($0.configuration) != file } ?? false }
+  var hasChanges: Bool { !isInitialDraft && canSave }
 
   var canExport: Bool {
     if case .saved = file { return true }
@@ -29,6 +36,7 @@ struct ConfigurationDocument: Sendable {
   }
 
   var saveStatus: String {
+    if isInitialDraft { return String(localized: "Save to create the configuration file.") }
     if let preview, preview.configuration == draft?.configuration {
       return preview.message
     }
@@ -41,7 +49,7 @@ struct ConfigurationDocument: Sendable {
     draft = ConfigurationDraft(configuration)
     preview = (
       configuration,
-      hasChanges ? message : String(localized: "These settings match the saved configuration.")
+      canSave ? message : String(localized: "These settings match the saved configuration.")
     )
   }
 
@@ -50,6 +58,6 @@ struct ConfigurationDocument: Sendable {
     try loader.save(updated, replacing: file)
     file = .saved(updated)
     preview = nil
-    hasBackup = Self.hasBackup(at: loader.backupURL)
+    hasBackup = (try? loader.backupExists()) == true
   }
 }

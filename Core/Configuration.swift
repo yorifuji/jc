@@ -1,6 +1,8 @@
 import Foundation
 
 public struct Configuration: Codable, Equatable, Sendable {
+  package static let initial = Configuration(defaultProfile: "Default", rules: [])
+
   public let defaultProfile: String
   public let rules: [RoutingRule]
 
