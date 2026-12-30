@@ -94,7 +94,8 @@ final class SettingsSessionTests {
     let editor = try #require(session.editor)
     let first = try #require(editor.form)
     #expect(editor.testURL == url.absoluteString)
-    #expect(first.patterns == ["example.com", "example.com/team/*", "example.com/team/app/*"])
+    #expect(
+      first.mode == .fromURL(["example.com", "example.com/team/*", "example.com/team/app/*"]))
     #expect(!session.hasChanges)
 
     editor.form = nil
@@ -106,7 +107,7 @@ final class SettingsSessionTests {
     await session.refreshEditor(loader: loader, detector: detector)
     let next = try #require(editor.form)
     #expect(next.id != first.id)
-    #expect(next.patterns == first.patterns)
+    #expect(next.mode == first.mode)
     session.prepareRuleAddition(for: try #require(URL(string: "https://example.org")))
     #expect(editor.form?.id == next.id)
     #expect(editor.testURL == url.absoluteString)

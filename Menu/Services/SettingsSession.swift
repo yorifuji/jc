@@ -109,26 +109,41 @@ final class RulesEditorState {
     guard let draft = document.draft, case .success(let items) = profiles, !items.isEmpty,
       let suggestions = URLRuleSuggestions(input: testURL)
     else { return }
-    form = RuleForm(draft, patterns: suggestions.patterns)
+    form = RuleForm(draft, mode: .fromURL(suggestions.patterns))
   }
 }
 
 @MainActor
 @Observable
 final class RuleForm: Identifiable {
-  let entryID: ConfigurationDraft.Entry.ID?
-  let patterns: [String]
+  enum Mode: Equatable {
+    case add
+    case edit(ConfigurationDraft.Entry)
+    case fromURL([String])
+  }
+
+  let mode: Mode
   var pattern: String
   var profile: String
 
-  init(
-    _ draft: ConfigurationDraft, editing entry: ConfigurationDraft.Entry? = nil,
-    patterns: [String] = []
-  ) {
-    entryID = entry?.id
-    self.patterns = patterns
-    pattern = entry?.rule.pattern ?? patterns.last ?? ""
-    profile = entry?.rule.profile ?? draft.defaultProfile
+  init(_ draft: ConfigurationDraft, mode: Mode) {
+    self.mode = mode
+    switch mode {
+    case .add:
+      pattern = ""
+      profile = draft.defaultProfile
+    case .edit(let entry):
+      pattern = entry.rule.pattern
+      profile = entry.rule.profile
+    case .fromURL(let patterns):
+      pattern = patterns.last ?? ""
+      profile = draft.defaultProfile
+    }
+  }
+
+  var isFromURL: Bool {
+    if case .fromURL = mode { return true }
+    return false
   }
 
   var rule: RoutingRule {
@@ -136,10 +151,10 @@ final class RuleForm: Identifiable {
   }
 
   func apply(to draft: inout ConfigurationDraft) {
-    if patterns.isEmpty {
-      draft.apply(rule, to: entryID)
-    } else {
-      draft.addFromURL(rule)
+    switch mode {
+    case .add: draft.apply(rule, to: nil)
+    case .edit(let entry): draft.apply(rule, to: entry.id)
+    case .fromURL: draft.addFromURL(rule)
     }
   }
 }

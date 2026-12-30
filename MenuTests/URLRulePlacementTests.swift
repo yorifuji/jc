@@ -40,7 +40,7 @@ struct URLRulePlacementTests {
     #expect(suggestions.patterns.contains(team.pattern))
     #expect(draft.placement(forURLRule: team) == .before(index: 2))
 
-    let form = RuleForm(draft, patterns: suggestions.patterns)
+    let form = RuleForm(draft, mode: .fromURL(suggestions.patterns))
     #expect(form.pattern == "docs.example.com/Team/repo/*")
     #expect(form.profile == initial.defaultProfile)
     form.pattern = team.pattern
@@ -101,7 +101,13 @@ struct URLRulePlacementTests {
       Configuration(defaultProfile: "Default", rules: [specific, general]))
     draft.addFromURL(team)
     #expect(draft.entries.map(\.rule) == [specific, team, general])
-    let manual = RuleForm(draft)
+    let fromURL = RuleForm(draft, mode: .fromURL([team.pattern]))
+    fromURL.apply(to: &draft)
+    #expect(draft.entries.map(\.rule) == [specific, team, general])
+
+    let manual = RuleForm(draft, mode: .add)
+    #expect(manual.pattern.isEmpty)
+    #expect(manual.profile == draft.defaultProfile)
     manual.pattern = "  " + team.pattern + "  "
     manual.profile = team.profile
     manual.apply(to: &draft)

@@ -166,7 +166,7 @@ final class ConfigurationDocumentTests {
     document.draft?.move(from: [0], to: 2)
     var draft = try #require(document.draft)
     let entry = try #require(draft.entries.last)
-    let edit = RuleForm(draft, editing: entry)
+    let edit = RuleForm(draft, mode: .edit(entry))
     #expect(edit.profile == imported.rules[0].profile)
     edit.pattern = "example.org"
     edit.profile = "Work"
