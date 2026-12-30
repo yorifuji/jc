@@ -5,7 +5,6 @@ import SwiftUI
 struct RulesView: View {
   let window: NSWindow
   let session: SettingsSession
-  @State private var reloadID = 0
 
   var body: some View {
     Group {
@@ -26,13 +25,13 @@ struct RulesView: View {
         ProgressView()
       }
     }
-    .task(id: reloadID) { await session.loadEditorIfNeeded() }
+    .task(id: session.refreshID) { await session.refreshEditor() }
   }
 
   private func reload() {
     guard SettingsWindow.confirmDiscard(in: window) else { return }
     session.resetEditor()
-    reloadID += 1
+    session.requestRefresh()
   }
 }
 

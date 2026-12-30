@@ -94,7 +94,7 @@ Open **Settings** from the menu or press ⌘, while the menu is open. The window
 | **General** | Manage the login item, record or clear history, and check or change the default browser. |
 | **Information** | Check the status, version, build number, PID, and location of each app. Reopen the tab to refresh. |
 
-Switching tabs preserves edits, import or restore previews, and the test URL. Closing the window or quitting prompts you to discard unsaved edits. Closing or reloading clears the test URL.
+When you return to **Rules** or bring Settings back to the front, Junction refreshes Chrome profiles and reads external changes to the configuration if you have no unsaved edits. Switching tabs preserves edits, import or restore previews, and the test URL. Closing the window or quitting prompts you to discard unsaved edits. Closing or reloading clears the test URL.
 
 ### Login and default browser
 

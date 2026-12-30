@@ -12,34 +12,54 @@ final class SettingsSession {
   var tab: Tab = .rules
   private(set) var editor: RulesEditorState?
   private(set) var loadError: String?
+  private(set) var refreshID = 0
   private var pendingRuleURL: URL?
 
   var hasChanges: Bool { editor?.document.hasChanges == true }
 
   func prepareRuleAddition(for url: URL) {
+    guard editor?.form == nil else { return }
     tab = .rules
-    if let editor {
-      editor.prepareRuleAddition(for: url)
-    } else if loadError == nil {
-      pendingRuleURL = url
-    }
+    pendingRuleURL = url
+    requestRefresh()
   }
 
-  func loadEditorIfNeeded(
+  func requestRefresh() {
+    refreshID += 1
+  }
+
+  func refreshEditor(
     loader: ConfigurationLoader = .standard,
     detector: ChromeProfileDetector = ChromeProfileDetector()
   ) async {
-    guard editor == nil, loadError == nil else { return }
-    do {
-      let (document, profiles) = try await Self.read(loader: loader, detector: detector)
-      guard !Task.isCancelled else { return }
-      editor = RulesEditorState(document: document, profiles: profiles)
-      if let pendingRuleURL {
-        editor?.prepareRuleAddition(for: pendingRuleURL)
-        self.pendingRuleURL = nil
+    guard editor?.form == nil else { return }
+    let file = editor?.document.file
+    let (result, profiles) = await Self.read(loader: loader, detector: detector)
+    guard !Task.isCancelled, editor?.form == nil else { return }
+    // Keep the original save baseline for unsaved edits and any save made during the read.
+    if let editor, hasChanges || editor.document.file != file {
+      editor.profiles = profiles
+    } else {
+      switch result {
+      case .success(let document):
+        loadError = nil
+        if let editor, editor.document.file == document.file,
+          editor.document.hasBackup == document.hasBackup
+        {
+          editor.profiles = profiles
+        } else {
+          let updated = RulesEditorState(document: document, profiles: profiles)
+          updated.testURL = editor?.testURL ?? ""
+          editor = updated
+        }
+      case .failure(let error):
+        editor = nil
+        loadError = error.localizedDescription
       }
-    } catch {
-      if !Task.isCancelled { loadError = error.localizedDescription }
+    }
+    if let pendingRuleURL {
+      editor?.prepareRuleAddition(for: pendingRuleURL)
+      self.pendingRuleURL = nil
     }
   }
 
@@ -52,8 +72,8 @@ final class SettingsSession {
 
   private nonisolated static func read(
     loader: ConfigurationLoader, detector: ChromeProfileDetector
-  ) async throws -> (ConfigurationDocument, Result<[ChromeProfile], any Error>) {
-    (try ConfigurationDocument(loader: loader), Result { try detector.load() })
+  ) async -> (Result<ConfigurationDocument, any Error>, Result<[ChromeProfile], any Error>) {
+    (Result { try ConfigurationDocument(loader: loader) }, Result { try detector.load() })
   }
 }
 
@@ -62,7 +82,7 @@ final class SettingsSession {
 @Observable
 final class RulesEditorState {
   var document: ConfigurationDocument
-  let profiles: Result<[ChromeProfile], any Error>
+  var profiles: Result<[ChromeProfile], any Error>
   var testURL = ""
   var form: RuleForm?
 

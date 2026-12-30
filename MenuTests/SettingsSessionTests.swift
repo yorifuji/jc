@@ -17,7 +17,7 @@ final class SettingsSessionTests {
   @Test
   func firstLaunchSavesEditedRulesWithoutStartingDispatcher() async throws {
     let session = SettingsSession()
-    await session.loadEditorIfNeeded(loader: loader, detector: detector)
+    await session.refreshEditor(loader: loader, detector: detector)
     let editor = try #require(session.editor)
     #expect(!session.hasChanges)
     let rule = RoutingRule(pattern: "example.com", profile: "Work")
@@ -31,21 +31,66 @@ final class SettingsSessionTests {
     #expect(!editor.document.hasBackup)
   }
 
-  @Test
-  func historyStartsRuleAdditionBeforeOrAfterLoadingWithoutSaving() async throws {
-    let saved = try loader.load()
+  private func createChromeProfile() throws {
     let profile = directory.appending(component: "Default")
     try FileManager.default.createDirectory(at: profile, withIntermediateDirectories: true)
     try Data().write(to: profile.appending(component: "Preferences"))
     try Data(#"{"profile":{"info_cache":{"Default":{"name":"Personal"}}}}"#.utf8)
       .write(to: directory.appending(component: "Local State"))
+  }
+
+  @Test
+  func historyUsesSettingsAndProfilesCreatedWhileTheWindowWasOpen() async throws {
+    let session = SettingsSession()
+    await session.refreshEditor(loader: loader, detector: detector)
+    let external = Configuration(defaultProfile: "Work", rules: [])
+    try loader.save(external, replacing: .missing)
+    try createChromeProfile()
+
+    let url = try #require(URL(string: "https://example.com/team"))
+    session.prepareRuleAddition(for: url)
+    await session.refreshEditor(loader: loader, detector: detector)
+    let editor = try #require(session.editor)
+    #expect(editor.document.draft?.configuration == external)
+    #expect(editor.form?.profile == "Work")
+    #expect(editor.form?.pattern == "example.com/team/*")
+    #expect(!session.hasChanges)
+  }
+
+  @Test
+  func refreshKeepsTestURLAndProtectsEditsWhileUpdatingProfiles() async throws {
+    let saved = try loader.load()
+    let session = SettingsSession()
+    await session.refreshEditor(loader: loader, detector: detector)
+    session.editor?.testURL = "https://example.com"
+    let external = Configuration(defaultProfile: "Work", rules: [])
+    try loader.save(external, replacing: .saved(saved))
+    await session.refreshEditor(loader: loader, detector: detector)
+    let editor = try #require(session.editor)
+    #expect(editor.document.draft?.configuration == external)
+    #expect(editor.testURL == "https://example.com")
+
+    let rule = RoutingRule(pattern: "example.com", profile: "Default")
+    editor.document.draft?.apply(rule, to: nil)
+    try createChromeProfile()
+    try loader.save(saved, replacing: .saved(external))
+    await session.refreshEditor(loader: loader, detector: detector)
+    #expect(try session.editor?.profiles.get().map(\.name) == ["Personal"])
+    #expect(session.editor?.document.draft?.configuration.rules == [rule])
+    #expect(throws: (any Error).self) { try editor.document.save() }
+  }
+
+  @Test
+  func historyStartsRuleAdditionBeforeOrAfterLoadingWithoutSaving() async throws {
+    let saved = try loader.load()
+    try createChromeProfile()
 
     let session = SettingsSession()
     let url = try #require(URL(string: "https://example.com/team/app?tab=1#readme"))
     session.tab = .information
     session.prepareRuleAddition(for: url)
     #expect(session.tab == .rules)
-    await session.loadEditorIfNeeded(loader: loader, detector: detector)
+    await session.refreshEditor(loader: loader, detector: detector)
     let editor = try #require(session.editor)
     let first = try #require(editor.form)
     #expect(editor.testURL == url.absoluteString)
@@ -58,6 +103,7 @@ final class SettingsSessionTests {
     session.tab = .general
     session.prepareRuleAddition(for: url)
     #expect(session.tab == .rules)
+    await session.refreshEditor(loader: loader, detector: detector)
     let next = try #require(editor.form)
     #expect(next.id != first.id)
     #expect(next.patterns == first.patterns)
@@ -76,10 +122,11 @@ final class SettingsSessionTests {
     let url = try #require(URL(string: "https://example.org"))
     session.prepareRuleAddition(for: url)
     session.resetEditor()
-    await session.loadEditorIfNeeded(loader: loader, detector: detector)
+    await session.refreshEditor(loader: loader, detector: detector)
     let editor = try #require(session.editor)
     #expect(editor.testURL.isEmpty)
     session.prepareRuleAddition(for: url)
+    await session.refreshEditor(loader: loader, detector: detector)
     #expect(editor.testURL == url.absoluteString)
     #expect(editor.form == nil)
   }
@@ -88,7 +135,7 @@ final class SettingsSessionTests {
   func switchingTabsPreservesDraftOrderEnabledStateAndTestURL() async throws {
     let saved = try loader.load()
     let session = SettingsSession()
-    await session.loadEditorIfNeeded(loader: loader, detector: detector)
+    await session.refreshEditor(loader: loader, detector: detector)
     let editor = try #require(session.editor)
     let first = RoutingRule(pattern: "example.com", profile: "Default")
     let second = RoutingRule(pattern: "example.com/team/*", profile: "Work")
@@ -104,7 +151,7 @@ final class SettingsSessionTests {
     session.tab = .information
     #expect(try loader.readConfiguration() == saved)
     session.tab = .rules
-    await session.loadEditorIfNeeded(loader: loader, detector: detector)
+    await session.refreshEditor(loader: loader, detector: detector)
     #expect(session.editor === editor)
     let draft = try #require(editor.document.draft)
     #expect(draft.entries.map(\.id) == [ids[1], ids[0]])
@@ -122,7 +169,7 @@ final class SettingsSessionTests {
   func closingOrReloadingDropsThePreviewAndReadsFreshSettings() async throws {
     let saved = try loader.load()
     let session = SettingsSession()
-    await session.loadEditorIfNeeded(loader: loader, detector: detector)
+    await session.refreshEditor(loader: loader, detector: detector)
     let editor = try #require(session.editor)
     editor.testURL = "https://example.org"
     #expect(!session.hasChanges)
@@ -132,7 +179,7 @@ final class SettingsSessionTests {
     let external = Configuration(defaultProfile: "Other", rules: [])
     try loader.save(external, replacing: .saved(saved))
     session.tab = .rules
-    await session.loadEditorIfNeeded(loader: loader, detector: detector)
+    await session.refreshEditor(loader: loader, detector: detector)
     #expect(editor.document.draft?.configuration == imported)
     #expect(editor.document.saveStatus == "Import")
     #expect(throws: (any Error).self) { try editor.document.save() }
@@ -140,7 +187,7 @@ final class SettingsSessionTests {
     session.resetEditor()
     #expect(!session.hasChanges)
     #expect(session.editor == nil)
-    await session.loadEditorIfNeeded(loader: loader, detector: detector)
+    await session.refreshEditor(loader: loader, detector: detector)
     let refreshed = try #require(session.editor)
     #expect(refreshed !== editor)
     #expect(refreshed.testURL.isEmpty)
