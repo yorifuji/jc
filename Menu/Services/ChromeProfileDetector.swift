@@ -11,26 +11,29 @@ struct ChromeProfile: Identifiable, Equatable, Sendable {
 
   var defaultPickerLabel: String { "\(name) - \(directory)" }
 
-  private func sharesName(with other: ChromeProfile) -> Bool {
-    other.id != id && other.name == name
+  // A duplicate name needs an account unique to that name, or the profile directory.
+  private func distinguishingDetail(in profiles: [ChromeProfile]) -> String? {
+    let others = profiles.filter { $0.id != id && $0.name == name }
+    guard !others.isEmpty else { return nil }
+    if let accountName, !others.contains(where: { $0.accountName == accountName }) {
+      return accountName
+    }
+    return directory
+  }
+
+  func menuSubtitle(in profiles: [ChromeProfile]) -> String? {
+    distinguishingDetail(in: profiles) ?? accountName
   }
 
   func historyMenuLabel(in profiles: [ChromeProfile]) -> String {
-    guard profiles.contains(where: sharesName) else { return name }
-    if let accountName,
-      !profiles.contains(where: { sharesName(with: $0) && $0.accountName == accountName })
-    {
-      return String(localized: "\(name) (\(accountName))")
-    }
-    return String(localized: "\(name) (\(directory))")
+    guard let detail = distinguishingDetail(in: profiles) else { return name }
+    return String(localized: "\(name) (\(detail))")
   }
 
   func rulePickerLabel(in profiles: [ChromeProfile]) -> String {
     let label = "\(directory) · \(name)"
-    if let accountName, profiles.contains(where: sharesName) {
-      return String(localized: "\(label) (\(accountName))")
-    }
-    return label
+    guard let detail = distinguishingDetail(in: profiles), detail != directory else { return label }
+    return String(localized: "\(label) (\(detail))")
   }
 }
 

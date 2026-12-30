@@ -57,7 +57,7 @@ Host matching is case-insensitive and path matching is case-sensitive. Internati
 
 ## Open profiles from the menu bar
 
-Click the branch icon in the menu bar to see Chrome profiles. The default profile has a checkmark and the **Default** label. Lists with six or more profiles can be scrolled.
+Click the branch icon in the menu bar to see Chrome profiles. The default profile has a checkmark and the **Default** label. Profiles with the same name show a unique account name when available. Otherwise, the directory appears under the shared name. Lists with six or more profiles can be scrolled.
 
 The left side of each row shows an account picture Chrome has saved on this Mac. A person icon appears if no picture is available or it cannot be read. Junction does not download pictures.
 
@@ -106,7 +106,7 @@ To stop routing links through Junction, click **Open System Settings** under **D
 
 ## Edit rules
 
-In **Rules**, use the **Directory** column to distinguish profiles with the same name. The **Default** picker shows `Profile Name - Directory`. Rule editors show the directory first and include the account name for duplicate names.
+In **Rules**, use the **Directory** column to distinguish profiles with the same name. The **Default** picker shows `Profile Name - Directory`. Rule editors show the directory first and include the account name when it distinguishes profiles with the same name.
 
 - **Add Rule** (⌘N) lets you enter a pattern and choose a detected Chrome profile. Omit `https://`. For a path, end the pattern with `/*`, such as `github.com/example-org/*`.
 - Click the pencil button to edit a rule. Use a row's **…** menu or right-click to **Move Up**, **Move Down**, or **Delete…**. Deletion requires confirmation.
