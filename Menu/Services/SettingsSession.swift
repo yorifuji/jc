@@ -9,11 +9,21 @@ final class SettingsSession {
     case rules, general, information
   }
 
+  enum EditorState {
+    case loading
+    case ready(RulesEditorState)
+    case failed(String)
+  }
+
   var tab: Tab = .rules
-  private(set) var editor: RulesEditorState?
-  private(set) var loadError: String?
+  private(set) var state: EditorState = .loading
   private(set) var refreshID = 0
   private var pendingRuleURL: URL?
+
+  var editor: RulesEditorState? {
+    guard case .ready(let editor) = state else { return nil }
+    return editor
+  }
 
   var hasChanges: Bool { editor?.document.hasChanges == true }
 
@@ -33,30 +43,24 @@ final class SettingsSession {
     detector: ChromeProfileDetector = ChromeProfileDetector()
   ) async {
     guard editor?.form == nil else { return }
-    let file = editor?.document.file
+    let request = refreshID
+    let original = editor?.document.file
     let (result, profiles) = await Self.read(loader: loader, detector: detector)
-    guard !Task.isCancelled, editor?.form == nil else { return }
-    // Keep the original save baseline for unsaved edits and any save made during the read.
-    if let editor, hasChanges || editor.document.file != file {
+    guard !Task.isCancelled, request == refreshID, editor?.form == nil else { return }
+
+    if let editor, editor.shouldKeepDraft(for: try? result.get(), original: original) {
       editor.profiles = profiles
     } else {
       switch result {
       case .success(let document):
-        loadError = nil
-        if let editor, editor.document.file == document.file,
-          editor.document.hasBackup == document.hasBackup
-        {
-          editor.profiles = profiles
-        } else {
-          let updated = RulesEditorState(document: document, profiles: profiles)
-          updated.testURL = editor?.testURL ?? ""
-          editor = updated
-        }
+        let updated = RulesEditorState(document: document, profiles: profiles)
+        updated.testURL = editor?.testURL ?? ""
+        state = .ready(updated)
       case .failure(let error):
-        editor = nil
-        loadError = error.localizedDescription
+        state = .failed(error.localizedDescription)
       }
     }
+
     if let pendingRuleURL {
       editor?.prepareRuleAddition(for: pendingRuleURL)
       self.pendingRuleURL = nil
@@ -65,9 +69,9 @@ final class SettingsSession {
 
   // Preserve edits across tabs. Discard them only on close or reload.
   func resetEditor() {
-    editor = nil
-    loadError = nil
+    state = .loading
     pendingRuleURL = nil
+    requestRefresh()
   }
 
   private nonisolated static func read(
@@ -89,6 +93,14 @@ final class RulesEditorState {
   init(document: ConfigurationDocument, profiles: Result<[ChromeProfile], any Error>) {
     self.document = document
     self.profiles = profiles
+  }
+
+  // Retain row identities on an unchanged refresh and preserve the save baseline during edits.
+  func shouldKeepDraft(
+    for incoming: ConfigurationDocument?, original: ConfigurationLoader.FileState?
+  ) -> Bool {
+    document.hasChanges || document.file != original
+      || (document.file == incoming?.file && document.hasBackup == incoming?.hasBackup)
   }
 
   func prepareRuleAddition(for url: URL) {

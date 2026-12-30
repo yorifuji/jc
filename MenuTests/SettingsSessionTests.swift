@@ -116,6 +116,26 @@ final class SettingsSessionTests {
   }
 
   @Test
+  func failedReadCanRecoverWithoutReplayingHistory() async throws {
+    try FileManager.default.createDirectory(at: loader.fileURL, withIntermediateDirectories: true)
+    try createChromeProfile()
+    let session = SettingsSession()
+    session.prepareRuleAddition(for: try #require(URL(string: "https://example.org")))
+    await session.refreshEditor(loader: loader, detector: detector)
+    guard case .failed = session.state else {
+      Issue.record("An unreadable configuration should report a load failure.")
+      return
+    }
+
+    try FileManager.default.removeItem(at: loader.fileURL)
+    await session.refreshEditor(loader: loader, detector: detector)
+    let editor = try #require(session.editor)
+    #expect(editor.testURL.isEmpty)
+    #expect(editor.form == nil)
+    #expect(editor.document.draft?.configuration == .initial)
+  }
+
+  @Test
   func closedOrUnavailableEditorDoesNotPresentAStaleHistoryRequest() async throws {
     _ = try loader.load()
     let session = SettingsSession()
