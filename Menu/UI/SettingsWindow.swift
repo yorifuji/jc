@@ -31,6 +31,10 @@ final class SettingsWindow: NSObject, NSApplicationDelegate, NSWindowDelegate {
     NSApp.activate()
   }
 
+  func windowDidBecomeKey(_ notification: Notification) {
+    if window?.attachedSheet == nil { session.requestRefresh() }
+  }
+
   func windowShouldClose(_ sender: NSWindow) -> Bool {
     Self.confirmDiscard(in: sender)
   }
