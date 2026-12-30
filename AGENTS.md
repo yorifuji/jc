@@ -80,7 +80,7 @@ Both jobs run `scripts/build.sh build` to test and build the apps in `build/Deri
 
 Open [Release Actions](https://github.com/yorifuji/jc/actions/workflows/release.yml), select **Run workflow**, and run it from `main`. The `publish` input controls whether a release is published.
 
-Both apps share the same `MARKETING_VERSION` (`X.Y.Z`). The Git tag and release title are both `vX.Y.Z`. Update `CURRENT_PROJECT_VERSION` before a release.
+Before a release, update `MARKETING_VERSION` (`X.Y.Z`) and `CURRENT_PROJECT_VERSION` in [App.xcconfig](App.xcconfig) for both apps. The Git tag and release title are both `vX.Y.Z`.
 
 Put version-specific upgrade instructions in `docs/releases/vX.Y.Z.md`. When the file exists, the workflow prepends it to GitHub’s automatically generated release notes.
 
