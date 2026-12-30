@@ -7,10 +7,7 @@ struct URLRuleSuggestions: Sendable {
   init?(input: String) {
     let value = input.trimmingCharacters(in: .whitespacesAndNewlines)
     guard let url = URL(string: value), let target = RoutingURL(url) else { return nil }
-    let host = target.host
-    guard !host.hasSuffix("."), !host.contains("*"), !host.contains("/"),
-      RoutingRule(pattern: host, profile: "").hasValidPattern
-    else { return nil }
+    guard RuleScope.isValidDomain(target.host) else { return nil }
     source = target
   }
 
@@ -18,7 +15,7 @@ struct URLRuleSuggestions: Sendable {
   var patterns: [String] {
     // Split before decoding and resolve .. just as URLRouter does.
     // Stop before %2F or empty components because skipping them could match a different URL.
-    let segments = source.pathSegments.prefix(while: RoutingRule.isValidPathSegment)
+    let segments = source.pathSegments.prefix(while: RuleScope.isValidPathSegment)
     // Bound the number of prefixes while keeping the host and the most specific choice.
     let maxPatterns = 32
     var result = [source.host]

@@ -15,7 +15,7 @@ public struct URLRouter: Sendable {
     guard let target = RoutingURL(url) else { return nil }
     let scope = RuleScope(target)
     if let ruleIndex = configuration.rules.firstIndex(where: {
-      $0.enabled && RuleScope($0).covers(scope)
+      $0.enabled && $0.scope?.covers(scope) == true
     }) {
       return (configuration.rules[ruleIndex].profile, ruleIndex)
     }
@@ -37,7 +37,7 @@ package struct RoutingURL: Sendable {
       guard let port = components.port, (0...65_535).contains(port) else { return nil }
     }
     self.url = url
-    host = RoutingRule.normalizedHost(rawHost)
+    host = RuleScope.normalizedHost(rawHost)
   }
 
   package var pathSegments: [String] {

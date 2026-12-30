@@ -42,12 +42,12 @@ struct ConfigurationDraft {
   }
 
   func placement(forURLRule rule: RoutingRule) -> URLRulePlacement {
-    let candidate = RuleScope(rule)
+    guard let candidate = rule.scope else { return .append }
     var placement = URLRulePlacement.append
     for (index, entry) in entries.enumerated() {
       let existing = entry.rule
       // Check disabled rules for duplicates too. Only enabled rules affect insertion order.
-      let scope = RuleScope(existing)
+      guard let scope = existing.scope else { continue }
       if scope == candidate {
         return .duplicate(index: index, enabled: existing.enabled)
       }

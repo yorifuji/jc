@@ -6,6 +6,18 @@ struct URLRulePlacementTests {
   private let team = RoutingRule(pattern: "docs.example.com/Team/*", profile: "Work")
 
   @Test
+  func invalidDraftPatternCannotShadowRouteOrMoveAnotherRule() throws {
+    let incomplete = RoutingRule(pattern: "docs.example.com/Team", profile: "Other")
+    let configuration = Configuration(defaultProfile: "Default", rules: [incomplete, team])
+    let url = try #require(URL(string: "https://docs.example.com/Team/repo"))
+    #expect(!incomplete.hasValidPattern)
+    #expect(URLRouter(configuration: configuration).resolve(url) == "Work")
+    #expect(configuration.ruleWarnings == [nil, nil])
+    let draft = ConfigurationDraft(Configuration(defaultProfile: "Default", rules: [incomplete]))
+    #expect(draft.placement(forURLRule: team) == .append)
+  }
+
+  @Test
   @MainActor
   func insertsBeforeTheFirstCoveringRuleAndOnlySavesOnRequest() throws {
     let directory = FileManager.default.temporaryDirectory.appending(component: UUID().uuidString)
