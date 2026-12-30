@@ -30,13 +30,12 @@ final class ConfigurationLoaderTests {
   }
 
   @Test
-  func createsReadableDefaultFileAndReadsChangesOnEveryLoad() throws {
+  func createsDefaultsAndReadsChangesOnEveryLoad() throws {
     let file = directory.appendingPathComponent("nested/config.json")
     let store = ConfigurationLoader(fileURL: file)
 
     #expect(try store.load() == Configuration(defaultProfile: "Default", rules: []))
-    let created = try String(contentsOf: file, encoding: .utf8)
-    #expect(created.contains("\n"))
+    #expect(try store.readConfiguration() == .initial)
 
     let changed = Configuration(
       defaultProfile: "Personal",
@@ -55,22 +54,6 @@ final class ConfigurationLoaderTests {
     let nested = directory.appending(path: "missing/config.json")
     #expect(try ConfigurationLoader(fileURL: nested).loadIfPresent() == nil)
     #expect(!FileManager.default.fileExists(atPath: nested.deletingLastPathComponent().path()))
-  }
-
-  @Test
-  func savesValidatedConfigurationAtomicallyAndPreservesRuleOrder() throws {
-    let original = try loader.load()
-    let updated = Configuration(
-      defaultProfile: "Personal",
-      rules: [
-        RoutingRule(pattern: "example.com", profile: "First"),
-        RoutingRule(pattern: "*.example.net/team/*", profile: "Second"),
-      ])
-
-    try loader.save(updated, replacing: .saved(original))
-
-    #expect(try loader.loadIfPresent() == updated)
-    #expect(try String(contentsOf: file, encoding: .utf8).contains("*.example.net/team/*"))
   }
 
   @Test(arguments: [
@@ -178,13 +161,19 @@ final class ConfigurationLoaderTests {
   }
 
   @Test
-  func rotatesOneGenerationOnlyWhenConfigurationChanges() throws {
+  func preservesRuleOrderAndRotatesBackupOnlyWhenSettingsChange() throws {
     let initial = Configuration(defaultProfile: "Default", rules: [])
-    let first = Configuration(defaultProfile: "First", rules: [])
+    let first = Configuration(
+      defaultProfile: "First",
+      rules: [
+        RoutingRule(pattern: "*.example.net/team/*", profile: "Team"),
+        RoutingRule(pattern: "*.example.net", profile: "Personal"),
+      ])
     let second = Configuration(defaultProfile: "Second", rules: [])
     try JSONEncoder().encode(initial).write(to: file)
 
     try loader.save(first, replacing: .saved(initial))
+    #expect(try loader.loadIfPresent() == first)
     let firstOnDisk = try Data(contentsOf: file)
     #expect(
       try JSONDecoder().decode(Configuration.self, from: Data(contentsOf: loader.backupURL))

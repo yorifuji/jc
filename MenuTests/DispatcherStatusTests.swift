@@ -21,7 +21,10 @@ final class DispatcherStatusTests {
     #endif
     let config = ConfigurationLoader.standard.fileURL
     #expect(config.deletingLastPathComponent().lastPathComponent == AppIdentity.dispatcherName)
-    #expect(ConfigurationLoader.standard.backupURL == config.appendingPathExtension("bak"))
+    #expect(config.lastPathComponent == "config.json")
+    let backup = ConfigurationLoader.standard.backupURL
+    #expect(backup.deletingLastPathComponent() == config.deletingLastPathComponent())
+    #expect(backup.lastPathComponent == "config.json.bak")
   }
 
   @Test
