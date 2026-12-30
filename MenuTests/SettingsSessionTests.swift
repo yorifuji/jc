@@ -31,6 +31,30 @@ final class SettingsSessionTests {
     #expect(!editor.document.hasBackup)
   }
 
+  @Test(arguments: [false, true])
+  func firstLaunchKeepsEditsWhenDispatcherCreatesDefaults(refreshBeforeSaving: Bool) async throws {
+    let session = SettingsSession()
+    await session.refreshEditor(loader: loader, detector: detector)
+    let rule = RoutingRule(pattern: "example.com", profile: "Work")
+    session.editor?.document.draft?.apply(rule, to: nil)
+    #expect(session.hasChanges)
+
+    // Dispatcher receives a link before Menu saves its first draft.
+    #expect(try loader.load() == .initial)
+    if refreshBeforeSaving {
+      await session.refreshEditor(loader: loader, detector: detector)
+    }
+
+    let editor = try #require(session.editor)
+    try editor.document.save()
+    #expect(
+      try loader.readConfiguration() == Configuration(defaultProfile: "Default", rules: [rule]))
+    #expect(try ConfigurationLoader(fileURL: loader.backupURL).readConfiguration() == .initial)
+    #expect(!session.hasChanges)
+    #expect(!editor.document.canSave)
+    #expect(editor.document.canExport)
+  }
+
   private func createChromeProfile() throws {
     let profile = directory.appending(component: "Default")
     try FileManager.default.createDirectory(at: profile, withIntermediateDirectories: true)

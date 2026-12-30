@@ -46,6 +46,30 @@ final class ConfigurationDocumentTests {
   }
 
   @Test
+  func savingUntouchedDefaultsAfterDispatcherStartsDoesNotCreateABackup() throws {
+    var document = try ConfigurationDocument(loader: loader)
+    _ = try loader.load()
+    try document.save()
+    #expect(try loader.readConfiguration() == .initial)
+    #expect(!document.canSave)
+    #expect(document.canExport)
+    #expect(!FileManager.default.fileExists(atPath: backup.fileURL.path))
+  }
+
+  @Test
+  func firstSaveProtectsExternalChangesEvenIfSettingsReturnedToDefaults() throws {
+    var document = try ConfigurationDocument(loader: loader)
+    document.draft?.defaultProfile = "Work"
+    try loader.save(imported, replacing: .missing)
+    try loader.save(.initial, replacing: .saved(imported))
+
+    #expect(throws: (any Error).self) { try document.save() }
+    #expect(document.draft?.defaultProfile == "Work")
+    #expect(try loader.readConfiguration() == .initial)
+    #expect(try backup.readConfiguration() == imported)
+  }
+
+  @Test
   func firstLaunchPreviewsEditsWithoutCreatingOrOverwritingSettings() throws {
     var document = try ConfigurationDocument(loader: loader)
     document.draft?.apply(imported.rules[0], to: nil)
