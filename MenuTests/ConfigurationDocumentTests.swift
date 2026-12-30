@@ -217,6 +217,10 @@ final class ConfigurationDocumentTests {
     let date = try #require(ISO8601DateFormatter().date(from: "2026-12-31T16:00:00Z"))
     let tokyo = try #require(TimeZone(identifier: "Asia/Tokyo"))
     #expect(
-      ConfigurationExport.filename(for: date, timeZone: tokyo) == "junction-config-20270101.json")
+      ConfigurationDocument.exportFilename(for: date, timeZone: .gmt)
+        == "junction-config-20261231.json")
+    #expect(
+      ConfigurationDocument.exportFilename(for: date, timeZone: tokyo)
+        == "junction-config-20270101.json")
   }
 }
