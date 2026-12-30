@@ -55,7 +55,15 @@ struct ConfigurationDocument: Sendable {
 
   mutating func save() throws {
     guard let updated = draft?.configuration else { return }
-    try loader.save(updated, replacing: file)
+    // Dispatcher can create the same defaults while Menu edits its first draft.
+    // A backup indicates recovery or a separate edit, so keep the original conflict check.
+    var original = file
+    if file == .missing, !hasBackup, try loader.stateForEditing() == .saved(.initial),
+      try !loader.backupExists()
+    {
+      original = .saved(.initial)
+    }
+    try loader.save(updated, replacing: original)
     file = .saved(updated)
     preview = nil
     hasBackup = (try? loader.backupExists()) == true
