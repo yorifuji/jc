@@ -72,7 +72,7 @@ struct ConfigurationMenu: View {
     let panel = NSSavePanel()
     panel.allowedContentTypes = [.json]
     panel.message = String(localized: "Export the saved settings. This excludes unsaved changes.")
-    panel.nameFieldStringValue = ConfigurationExport.filename()
+    panel.nameFieldStringValue = ConfigurationDocument.exportFilename()
     panel.prompt = String(localized: "Export")
     guard await panel.beginSheetModal(for: window) == .OK, let url = panel.url else { return }
     do {
