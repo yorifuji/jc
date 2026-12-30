@@ -33,11 +33,12 @@ struct ProfilesView: View {
                   open(in: profile)
                 } label: {
                   ProfileRow(
-                    profile: profile, icon: snapshot.icons[profile.id],
+                    profile: profile, subtitle: profile.menuSubtitle(in: items),
+                    icon: snapshot.icons[profile.id],
                     isDefault: profile.directory == settings.defaultProfile)
                 }
                 .buttonStyle(.plain)
-                .help("Open a new tab in \(profile.name)")
+                .help("Open a new tab in \(profile.historyMenuLabel(in: items))")
                 .accessibilityHint("Opens a new tab in this profile")
                 .contextMenu {
                   Button("Copy Directory Name", systemImage: "doc.on.doc") {
@@ -132,6 +133,7 @@ struct ProfilesView: View {
 
 private struct ProfileRow: View {
   let profile: ChromeProfile
+  let subtitle: String?
   let icon: Image?
   let isDefault: Bool
   @State private var isHovered = false
@@ -152,8 +154,8 @@ private struct ProfileRow: View {
               .font(.caption.bold()).foregroundStyle(.tint).fixedSize()
           }
         }
-        if let account = profile.accountName {
-          Text(account).font(.caption).foregroundStyle(.secondary).help(account)
+        if let subtitle {
+          Text(subtitle).font(.caption).foregroundStyle(.secondary).help(subtitle)
         }
       }
     }

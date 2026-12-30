@@ -57,7 +57,7 @@ final class ChromeProfileDetectorTests {
   }
 
   @Test
-  func historyMenuDisambiguatesDuplicateNames() {
+  func profileRowsAndHistoryUseTheSameDetailForDuplicateNames() {
     let profiles = [
       ChromeProfile(directory: "Default", name: "Main", accountName: "Personal"),
       ChromeProfile(directory: "Profile 1", name: "Main", accountName: "Work"),
@@ -65,6 +65,11 @@ final class ChromeProfileDetectorTests {
       ChromeProfile(directory: "Profile 3", name: "Main", accountName: nil),
       ChromeProfile(directory: "Profile 4", name: "Development", accountName: "Developer account"),
     ]
+    #expect(
+      profiles.map { $0.menuSubtitle(in: profiles) } == [
+        "Personal", "Profile 1", "Profile 2", "Profile 3", "Developer account",
+      ])
+    #expect(profiles[1].rulePickerLabel(in: profiles) == "Profile 1 · Main")
     #expect(
       profiles.map { $0.historyMenuLabel(in: profiles) } == [
         "Main (Personal)", "Main (Profile 1)", "Main (Profile 2)", "Main (Profile 3)",
