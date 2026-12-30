@@ -2,16 +2,19 @@ import Foundation
 import JunctionCore
 
 struct RulesPreview: Sendable {
-  struct Row: Equatable, Sendable {
+  struct Row: Identifiable, Equatable, Sendable {
+    let entry: ConfigurationDraft.Entry?
     let priority: Int?
-    let pattern: String?
     let directory: String
     let name: String?
     let isMissing: Bool
     let warning: RuleWarning?
+
+    var id: ConfigurationDraft.Entry.ID? { entry?.id }
+    var pattern: String? { entry?.rule.pattern }
   }
 
-  let rows: [(entry: ConfigurationDraft.Entry, row: Row)]
+  let rows: [Row]
   let enabledCount: Int
   let defaultRow: Row
   let profileError: String?
@@ -30,23 +33,18 @@ struct RulesPreview: Sendable {
       nameByDirectory = nil
       profileError = error.localizedDescription
     }
-    func makeRow(
-      priority: Int?, pattern: String?, directory: String, warning: RuleWarning? = nil
-    ) -> Row {
+    let warnings = configuration.ruleWarnings
+    func makeRow(at index: Int?) -> Row {
+      let entry = index.map { draft.entries[$0] }
+      let directory = entry?.rule.profile ?? configuration.defaultProfile
       let name = nameByDirectory?[directory]
       return Row(
-        priority: priority, pattern: pattern, directory: directory, name: name,
-        isMissing: nameByDirectory != nil && name == nil, warning: warning)
+        entry: entry, priority: index.map { $0 + 1 }, directory: directory, name: name,
+        isMissing: nameByDirectory != nil && name == nil, warning: index.flatMap { warnings[$0] })
     }
     enabledCount = configuration.rules.count(where: \.enabled)
-    let warnings = configuration.ruleWarnings
-    rows = draft.entries.enumerated().map { index, entry in
-      let row = makeRow(
-        priority: index + 1, pattern: entry.rule.pattern, directory: entry.rule.profile,
-        warning: warnings[index])
-      return (entry, row)
-    }
-    defaultRow = makeRow(priority: nil, pattern: nil, directory: configuration.defaultProfile)
+    rows = draft.entries.indices.map { makeRow(at: $0) }
+    defaultRow = makeRow(at: nil)
   }
 
   func result(for input: String) -> Row? {
@@ -54,7 +52,7 @@ struct RulesPreview: Sendable {
     guard let url = URL(string: value),
       let decision = router.decision(for: url)
     else { return nil }
-    if let index = decision.ruleIndex { return rows[index].row }
+    if let index = decision.ruleIndex { return rows[index] }
     return defaultRow
   }
 }

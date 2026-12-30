@@ -39,17 +39,19 @@ struct RuleList: View {
       } else {
         ScrollViewReader { proxy in
           List {
-            ForEach(preview.rows, id: \.entry.id) { entry, row in
-              RuleRow(
-                row: row, enabled: $draft[enabled: entry.id],
-                canEdit: !profiles.isEmpty, edit: { edit(entry) },
-                isLast: entry.id == draft.entries.last?.id,
-                move: { from, to in draft.move(from: [from], to: to) },
-                remove: { draft.remove(entry.id) }
-              )
-              .listRowInsets(EdgeInsets())
-              .listRowBackground(Color.accentColor.opacity(row == match ? 0.14 : 0))
-              .accessibilityAddTraits(row == match ? .isSelected : [])
+            ForEach(preview.rows) { row in
+              if let entry = row.entry {
+                RuleRow(
+                  row: row, enabled: $draft[enabled: entry.id],
+                  canEdit: !profiles.isEmpty, edit: { edit(entry) },
+                  isLast: entry.id == draft.entries.last?.id,
+                  move: { from, to in draft.move(from: [from], to: to) },
+                  remove: { draft.remove(entry.id) }
+                )
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.accentColor.opacity(row == match ? 0.14 : 0))
+                .accessibilityAddTraits(row == match ? .isSelected : [])
+              }
             }
             .onMove { draft.move(from: $0, to: $1) }
           }
@@ -57,11 +59,9 @@ struct RuleList: View {
           .contentMargins(.horizontal, 0, for: .scrollContent)
           .scrollContentBackground(.hidden)
           .onChange(of: match) { _, match in
-            if let priority = match?.priority {
-              proxy.scrollTo(preview.rows[priority - 1].entry.id)
-            }
+            if let match, match.id != nil { proxy.scrollTo(match.id) }
           }
-          .onChange(of: draft.entries.map(\.id)) { before, after in
+          .onChange(of: preview.rows.map(\.id)) { before, after in
             if after.count == before.count + 1, after.starts(with: before), let last = after.last {
               proxy.scrollTo(last)
             }
