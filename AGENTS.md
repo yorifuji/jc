@@ -11,7 +11,7 @@ Use English for repository documentation, source code, code comments, workflows,
 - `Dispatcher/` contains `Junction.app`, an AppKit app that receives URLs, reloads settings for each URL, and opens each link in the selected Chrome profile. It remains available without showing a Dock or menu bar icon.
 - `Menu/` contains `Junction Menu.app`, a SwiftUI app that provides the menu bar menu and settings window. It detects Chrome Stable profiles from `Local State`.
 - `Core/` contains `JunctionCore`, a static library that depends only on Foundation. It reads, validates, and writes configuration and routes URLs.
-- `Shared/` contains the Chrome launch and history communication code used by both apps. Dispatcher keeps the 20 most recent links in an in-memory ring buffer. It returns the list or clears history on request from Menu over a Unix domain socket. Both apps verify the peer's user, location, and signature.
+- `Shared/` contains the Chrome launch and history communication code used by both apps. Dispatcher keeps the 20 most recent links in memory, newest first. It returns the list or clears history on request from Menu over a Unix domain socket. Both apps verify the peer's user, location, and signature.
 - The shared `Resources/AppIcon.icon` can be edited with Xcode Icon Composer. The menu bar uses the SF Symbol `arrow.triangle.branch`.
 
 ## Build and test
