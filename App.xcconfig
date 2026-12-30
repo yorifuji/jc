@@ -1,6 +1,6 @@
 // Shared by Dispatcher and Menu in both build configurations.
-MARKETING_VERSION = 0.31.0
-CURRENT_PROJECT_VERSION = 37
+MARKETING_VERSION = 0.32.0
+CURRENT_PROJECT_VERSION = 38
 
 // Menu adds .menu before the optional Debug suffix.
 JUNCTION_APP_SUFFIX =
