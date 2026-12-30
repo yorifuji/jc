@@ -9,14 +9,14 @@ struct RuleEditorSheet: View {
   let currentResult: RulesPreview.Row?
 
   var body: some View {
-    let patterns = form.patterns
     let candidate = form.rule
     let validPattern = candidate.hasValidPattern
-    let placement = patterns.isEmpty ? .append : draft.placement(forURLRule: candidate)
+    let placement = form.isFromURL ? draft.placement(forURLRule: candidate) : .append
     let detected = profiles.contains { $0.directory == form.profile }
     VStack(alignment: .leading, spacing: 16) {
-      if patterns.isEmpty {
-        (form.entryID == nil ? Text("Add Rule") : Text("Edit Rule")).font(.headline)
+      switch form.mode {
+      case .add, .edit:
+        (form.mode == .add ? Text("Add Rule") : Text("Edit Rule")).font(.headline)
         VStack(alignment: .leading, spacing: 6) {
           Text("URL Pattern")
           TextField("URL Pattern", text: $form.pattern, prompt: Text("example.com"))
@@ -31,7 +31,7 @@ struct RuleEditorSheet: View {
               .foregroundStyle(.red)
           }
         }
-      } else {
+      case .fromURL(let patterns):
         Text("Add Rule from URL").font(.headline)
         URLPatternPicker(patterns: patterns, selection: $form.pattern)
         if let currentResult {
@@ -50,7 +50,7 @@ struct RuleEditorSheet: View {
         }
       }
       VStack(alignment: .leading, spacing: 6) {
-        (patterns.isEmpty ? Text("Profile") : Text("Profile for the new rule"))
+        (form.isFromURL ? Text("Profile for the new rule") : Text("Profile"))
         ChromeProfilePicker(profiles: profiles, selection: $form.profile) {
           $0.rulePickerLabel(in: profiles)
         }
@@ -70,8 +70,10 @@ struct RuleEditorSheet: View {
         } label: {
           if case .before(let index) = placement {
             Text("Add Above Rule \(index + 1)")
+          } else if case .edit = form.mode {
+            Text("Apply")
           } else {
-            (form.entryID == nil ? Text("Add") : Text("Apply"))
+            Text("Add")
           }
         }
         .keyboardShortcut(.defaultAction)
@@ -79,7 +81,7 @@ struct RuleEditorSheet: View {
       }
     }
     .padding(20)
-    .frame(width: patterns.isEmpty ? 420 : 460)
+    .frame(width: form.isFromURL ? 460 : 420)
   }
 }
 

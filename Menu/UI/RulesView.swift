@@ -87,16 +87,16 @@ private struct RulesEditor: View {
         Text("First match wins · Drag to reorder")
           .font(.callout).foregroundStyle(.secondary)
         Spacer(minLength: 0)
-        Button("Add Rule", systemImage: "plus") { editor.form = RuleForm(draft) }
+        Button("Add Rule", systemImage: "plus") { editor.form = RuleForm(draft, mode: .add) }
           .disabled(profiles.isEmpty)
           .keyboardShortcut("n")
         files
       }
       RuleList(draft: $draft, preview: preview, profiles: profiles, match: match) { entry in
-        editor.form = RuleForm(draft, editing: entry)
+        editor.form = RuleForm(draft, mode: .edit(entry))
       }
       URLTest(input: $editor.testURL, match: match, canAdd: !profiles.isEmpty) {
-        editor.form = RuleForm(draft, patterns: $0)
+        editor.form = RuleForm(draft, mode: .fromURL($0))
       }
       SaveControls(document: $editor.document)
     }
