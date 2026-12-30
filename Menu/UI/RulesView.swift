@@ -8,9 +8,10 @@ struct RulesView: View {
 
   var body: some View {
     Group {
-      if let editor = session.editor {
+      switch session.state {
+      case .ready(let editor):
         ConfigurationDocumentView(window: window, editor: editor, reload: reload)
-      } else if let message = session.loadError {
+      case .failed(let message):
         ContentUnavailableView {
           Label("Couldn’t Load Settings", systemImage: "exclamationmark.triangle")
         } description: {
@@ -21,7 +22,7 @@ struct RulesView: View {
           }
           Button("Reload", action: reload).keyboardShortcut("r")
         }
-      } else {
+      case .loading:
         ProgressView()
       }
     }
@@ -31,7 +32,6 @@ struct RulesView: View {
   private func reload() {
     guard SettingsWindow.confirmDiscard(in: window) else { return }
     session.resetEditor()
-    session.requestRefresh()
   }
 }
 
